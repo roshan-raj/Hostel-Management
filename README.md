@@ -22,8 +22,15 @@ tests. The 2018 code is kept in [`legacy/`](legacy).
 
 ## Screenshots
 
-The CI build renders every screen with sample data on each pull request. Open the
-latest run under **Actions → CI**, then download the `screenshots` artifact.
+| | |
+| --- | --- |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Rooms with the edit panel open](docs/screenshots/rooms-edit.png) |
+| ![Students with the add panel open](docs/screenshots/students-add.png) | ![Mess purchases for the month](docs/screenshots/mess.png) |
+
+![Sign-in](docs/screenshots/sign-in.png)
+
+These are rendered from the sample data by CI (`--snapshots`). Each CI run uploads
+a fresh set as the `screenshots` artifact.
 
 ## Run it
 

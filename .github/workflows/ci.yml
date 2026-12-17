@@ -65,15 +65,6 @@ jobs:
           Get-ChildItem snapshots
           if (Test-Path snapshots/error.txt) { Get-Content snapshots/error.txt }
           exit $p.ExitCode
-      - name: Print screenshots (temporary, for review)
-        continue-on-error: true
-        shell: pwsh
-        run: |
-          foreach ($f in Get-ChildItem snapshots/*.png) {
-            "SHOT-BEGIN $($f.Name)"
-            [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName))
-            "SHOT-END"
-          }
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
