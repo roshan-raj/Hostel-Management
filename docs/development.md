@@ -84,8 +84,8 @@ It runs the tests, then builds in parallel:
 
 - a self-contained single-file `HostelManagement.exe` for win-x64, zipped with the
   README and licence;
-- `Hostel Management.app` for Apple silicon and for Intel Macs, one zip each.
+- `Hostel Management.app` for Apple silicon Macs, zipped. Intel Macs aren't supported.
 
-A last job attaches all three zips to a GitHub Release named after the tag. Nothing
+A last job attaches both zips to a GitHub Release named after the tag. Nothing
 is signed with a paid certificate: see the README for the one-time step on each
 platform.

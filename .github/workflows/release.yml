@@ -4,12 +4,12 @@
 #   - Pressing "Run workflow" on the Actions tab (works from a phone too), on master,
 #     with the version to release. The workflow creates the tag on that commit itself.
 #
-# The release gets three zips:
+# The release gets two zips:
 #
 #   - HostelManagement-win-x64.zip: a self-contained, single-file HostelManagement.exe
 #     for 64-bit Windows (no .NET install needed).
-#   - HostelManagement-mac-arm64.zip and HostelManagement-mac-x64.zip:
-#     "Hostel Management.app" for Apple silicon and for Intel Macs.
+#   - HostelManagement-mac-arm64.zip: "Hostel Management.app" for Apple silicon Macs
+#     (M1 and later). Intel Macs aren't supported.
 #
 # A version with a suffix, such as v2.1.0-beta.1, is marked as a pre-release.
 #
@@ -113,7 +113,7 @@ jobs:
           path: HostelManagement-win-x64.zip
 
   mac:
-    name: Build Mac apps
+    name: Build the Mac app
     needs: version
     runs-on: macos-latest
     env:
@@ -126,13 +126,9 @@ jobs:
           global-json-file: global.json
 
       - name: Package for Apple silicon
-        run: scripts/package-mac.sh osx-arm64 "$VERSION" artifacts
+        run: scripts/package-mac.sh "$VERSION" artifacts
 
-      - name: Package for Intel Macs
-        run: scripts/package-mac.sh osx-x64 "$VERSION" artifacts
-
-      # The runner is Apple silicon, so only the arm64 app can be started here.
-      - name: Check the Apple silicon app starts
+      - name: Check the app starts
         run: '"publish/osx-arm64/Hostel Management.app/Contents/MacOS/HostelManagement" --snapshots "$RUNNER_TEMP/check"'
 
       - name: Upload artifacts
@@ -169,7 +165,7 @@ jobs:
           - The exe isn't code-signed, so Windows SmartScreen may warn on first run: choose **More info**, then **Run anyway**.
           - Your data is kept in ``%LOCALAPPDATA%\HostelManagement\hostel.db``.
 
-          **Mac:** download **HostelManagement-mac-arm64.zip** for an Apple silicon Mac (M1 or later) or **HostelManagement-mac-x64.zip** for an Intel Mac. Unzip it and drag **Hostel Management** into Applications.
+          **Mac:** download **HostelManagement-mac-arm64.zip**. It's for Apple silicon Macs (M1 or later); Intel Macs aren't supported. Unzip it and drag **Hostel Management** into Applications.
 
           - The app isn't signed with an Apple Developer ID, so macOS blocks the first launch. Open it once, then go to **System Settings → Privacy & Security** and choose **Open Anyway**. On macOS 14 or older you can instead Control-click the app and choose **Open**.
           - Your data is kept in ``~/Library/Application Support/HostelManagement/hostel.db``.
@@ -179,6 +175,6 @@ jobs:
           $flags = @('--target', $env:GITHUB_SHA)
           if ($env:PRERELEASE -eq 'True') { $flags += '--prerelease' }
           $zips = (Get-ChildItem dist -Filter *.zip).FullName
-          if ($zips.Count -ne 3) { throw "Expected 3 zips, found: $zips" }
+          if ($zips.Count -ne 2) { throw "Expected 2 zips, found: $zips" }
           gh release create $env:TAG @zips --repo $env:GITHUB_REPOSITORY `
             --title "Hostel Management $env:TAG" --notes $notes @flags

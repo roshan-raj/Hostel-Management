@@ -91,7 +91,7 @@ jobs:
       - name: Build
         run: dotnet build src/HostelManagement.Mac/HostelManagement.Mac.csproj -c Release
       - name: Package Hostel Management.app (Apple silicon)
-        run: scripts/package-mac.sh osx-arm64 2.0.0-ci artifacts
+        run: scripts/package-mac.sh 2.0.0-ci artifacts
       - name: Take screenshots with the packaged app
         # Unlike Windows, this runs headless, so it's reliable enough to fail the build:
         # a broken bundle (missing native library, bad signature) shows up here.

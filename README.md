@@ -89,9 +89,9 @@ The exe isn't code-signed, so Windows SmartScreen may warn the first time: choos
 
 ### Mac
 
-1. Download `HostelManagement-mac-arm64.zip` for an Apple silicon Mac (M1 or later),
-   or `HostelManagement-mac-x64.zip` for an older Intel Mac. If you're not sure,
-   open the Apple menu and choose **About This Mac**: it says "Chip: Apple M…" on Apple silicon.
+1. Download `HostelManagement-mac-arm64.zip`. It runs on Apple silicon Macs (M1 or
+   later); Intel Macs aren't supported. If you're not sure, open the Apple menu and
+   choose **About This Mac**: it says "Chip: Apple M…" on Apple silicon.
 2. Unzip it and drag **Hostel Management** into your **Applications** folder.
 3. Open it. The first time, macOS says it can't check the app for malicious software
    and won't open it. That's expected: the app is shared between friends, so it

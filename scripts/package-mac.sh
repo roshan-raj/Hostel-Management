@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Builds "Hostel Management.app" for one Mac CPU type and zips it.
+# Builds "Hostel Management.app" for Apple silicon Macs (M1 and later) and zips it.
 #
-#   scripts/package-mac.sh <rid> <version> [output-dir]
+#   scripts/package-mac.sh <version> [output-dir]
 #
-#   rid      osx-arm64 (Apple silicon: M1 and later) or osx-x64 (Intel Macs)
 #   version  2.1.0 style, without the leading v
+#
+# Intel Macs aren't supported, so there's no osx-x64 build.
 #
 # Run it on a Mac (CI uses a GitHub macOS runner): it needs sips, iconutil, codesign
 # and ditto, which come with macOS.
@@ -16,15 +17,10 @@
 # open it anyway.
 set -euo pipefail
 
-rid="${1:?usage: package-mac.sh <osx-arm64|osx-x64> <version> [output-dir]}"
-version="${2:?usage: package-mac.sh <osx-arm64|osx-x64> <version> [output-dir]}"
-out="${3:-artifacts}"
-
-case "$rid" in
-  osx-arm64) label="mac-arm64" ;;
-  osx-x64) label="mac-x64" ;;
-  *) echo "Unknown runtime '$rid'. Use osx-arm64 or osx-x64." >&2; exit 1 ;;
-esac
+version="${1:?usage: package-mac.sh <version> [output-dir]}"
+out="${2:-artifacts}"
+rid="osx-arm64"
+label="mac-arm64"
 
 # Info.plist versions must be plain numbers, so a pre-release suffix is dropped there.
 plist_version="${version%%-*}"

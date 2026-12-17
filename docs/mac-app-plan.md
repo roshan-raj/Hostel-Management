@@ -67,7 +67,7 @@ the app on a Mac. The Inter font is bundled, so text looks the same everywhere.
 
 ## Packaging
 
-`scripts/package-mac.sh <rid> <version>` runs on a Mac (CI uses a macOS runner):
+`scripts/package-mac.sh <version>` runs on a Mac (CI uses a macOS runner):
 
 1. Publishes a self-contained build, so nothing else needs installing.
 2. Wraps it as `Hostel Management.app` with an `Info.plist` and an `.icns` icon made
@@ -76,8 +76,8 @@ the app on a Mac. The Inter font is bundled, so text looks the same everywhere.
    no signature at all; ad-hoc is free and needs no account.
 4. Zips it with `ditto`, which keeps the bundle's permissions intact.
 
-It builds `osx-arm64` (Apple silicon) and `osx-x64` (Intel). The release workflow
-attaches both zips next to the Windows one.
+It builds for Apple silicon (`osx-arm64`) only; Intel Macs aren't supported. The
+release workflow attaches the zip next to the Windows one.
 
 ### No Apple Developer account
 
@@ -95,4 +95,3 @@ without changing the app.
   person can check that windows, keyboard, scrolling and the menu bar feel right.
 - **Mac touches:** a proper app menu (About, Quit, Edit with copy and paste), ⌘
   shortcuts such as ⌘N for "Add", and a `.dmg` with a drag-to-Applications window.
-- **Universal build:** one zip for both CPU types instead of two, using `lipo`.
