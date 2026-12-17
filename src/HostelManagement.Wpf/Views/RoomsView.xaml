@@ -1,0 +1,151 @@
+<UserControl x:Class="HostelManagement.Wpf.Views.RoomsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:HostelManagement.Wpf.ViewModels"
+             xmlns:views="clr-namespace:HostelManagement.Wpf.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:RoomsViewModel}">
+    <Grid Margin="36,32,36,28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header: title, filters and the Add button -->
+        <DockPanel Margin="0,0,0,20">
+            <Button DockPanel.Dock="Right" Command="{Binding NewRoomCommand}" Style="{DynamicResource AccentButtonStyle}"
+                    Padding="14,7" Margin="12,0,0,0" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12" />
+                    <TextBlock Text="Add room" Margin="8,0,0,0" />
+                </StackPanel>
+            </Button>
+            <views:SearchBox DockPanel.Dock="Right" Width="260" VerticalAlignment="Center"
+                             Placeholder="Search room or description"
+                             Text="{Binding SearchText, Mode=TwoWay}" />
+            <CheckBox DockPanel.Dock="Right" Content="Only rooms with space" Margin="0,0,16,0"
+                      VerticalAlignment="Center" IsChecked="{Binding OnlyAvailable}" />
+            <StackPanel>
+                <TextBlock Text="Rooms" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="Pick a room to edit it." Style="{StaticResource Caption}" FontSize="14" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Banners -->
+        <StackPanel Grid.Row="1">
+            <Border Style="{StaticResource ErrorBanner}" Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+            </Border>
+            <Border Style="{StaticResource SuccessBanner}" Visibility="{Binding HasStatus, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Room list -->
+            <Border Style="{StaticResource Card}" Padding="4">
+                <DataGrid Style="{StaticResource ListGrid}" ItemsSource="{Binding Rooms}"
+                          SelectedItem="{Binding SelectedRoom}" AutomationProperties.Name="Rooms">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Room" Binding="{Binding Number}" Width="90" FontWeight="SemiBold" />
+                        <DataGridTextColumn Header="Type" Binding="{Binding Type, Converter={StaticResource RoomTypeLabel}}" Width="90" />
+                        <DataGridTemplateColumn Header="Beds taken" Width="170">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ProgressBar Width="70" Height="4" Maximum="{Binding Capacity, Mode=OneWay}"
+                                                     Value="{Binding Occupied, Mode=OneWay}" VerticalAlignment="Center" />
+                                        <TextBlock Margin="10,0,0,0" VerticalAlignment="Center">
+                                            <Run Text="{Binding Occupied, Mode=OneWay}" /><Run Text=" of " /><Run Text="{Binding Capacity, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Status" Width="100">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock VerticalAlignment="Center" FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="Full" />
+                                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsAvailable}" Value="True">
+                                                        <Setter Property="Text" Value="{Binding FreeBeds, StringFormat='{}{0} free'}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Rent / month" Binding="{Binding MonthlyRent, Converter={StaticResource Rupees}}" Width="120" />
+                        <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Add / edit panel -->
+            <Border Grid.Column="1" Style="{StaticResource Card}" Width="340" Margin="16,0,0,0"
+                    Visibility="{Binding IsEditorOpen, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Right" Command="{Binding CloseEditorCommand}" ToolTip="Close"
+                                AutomationProperties.Name="Close" Padding="6" Background="Transparent" BorderThickness="0">
+                            <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="12" />
+                        </Button>
+                        <TextBlock Text="{Binding EditorTitle}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                        <Button Content="Delete" Command="{Binding DeleteCommand}" Padding="14,7" Margin="0,0,8,0"
+                                Visibility="{Binding IsExistingRoom, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Content="Save" Command="{Binding SaveCommand}" IsDefault="True" Padding="20,7"
+                                Style="{DynamicResource AccentButtonStyle}" />
+                    </StackPanel>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="{Binding OccupancyNote}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            <TextBlock Text="Room number" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding RoomNumber, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Room number" />
+                            <TextBlock Text="Type" Style="{StaticResource FieldLabel}" />
+                            <ComboBox ItemsSource="{Binding RoomTypes}" SelectedItem="{Binding SelectedType}"
+                                      DisplayMemberPath="Label" AutomationProperties.Name="Room type" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Beds" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding CapacityText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Beds" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Rent per bed (₹)" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding RentText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Rent per bed" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="Description" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap"
+                                     AcceptsReturn="False" MinHeight="64" VerticalContentAlignment="Top"
+                                     AutomationProperties.Name="Description" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

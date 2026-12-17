@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Windows desktop front end: WPF on .NET 10 with the built-in Fluent theme
+    (Windows 11 look, follows the system light/dark setting). All rules and data
+    access live in HostelManagement.Core; this project only holds screens and
+    view models.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>HostelManagement.Wpf</RootNamespace>
+    <AssemblyName>HostelManagement</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- Lets the project compile on Linux/macOS too (CI checks it there); it only runs on Windows. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- WPF0001: the Fluent ThemeMode API is still marked experimental in .NET 10.
+         CA1822: view-model properties stay instance members so XAML can bind to them. -->
+    <NoWarn>$(NoWarn);WPF0001;CA1822</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HostelManagement.Core\HostelManagement.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+</Project>
