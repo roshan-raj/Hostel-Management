@@ -54,7 +54,20 @@ internal sealed class SnapshotRunner(IServiceProvider services)
             ?? throw new InvalidOperationException("Demo account missing.");
         var main = services.GetRequiredService<MainViewModel>();
         main.SignedIn(user);
-        var window = new MainWindow { DataContext = main };
+        // A borderless window isn't shrunk to fit the screen, so the whole
+        // 1280 x 800 layout gets drawn even on a small CI display.
+        var window = new MainWindow
+        {
+            DataContext = main,
+            WindowStyle = WindowStyle.None,
+            ResizeMode = ResizeMode.NoResize,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = 0,
+            Top = 0,
+            Width = 1280,
+            Height = 800,
+            ShowInTaskbar = false,
+        };
         window.Show();
         FixSize(window, 1280, 800);
 
