@@ -24,7 +24,7 @@ HostelManagement.slnx
 ├── tests/
 │   ├── HostelManagement.Core.Tests/          xUnit v3 tests for the core, on real SQLite
 │   └── HostelManagement.Presentation.Tests/  tests for the shared view models
-├── scripts/package-mac.sh            builds and zips "Hostel Management.app"
+├── scripts/package-mac.sh            builds "Hostel Management.app" and its .dmg
 └── legacy/                           the original 2018 WinForms app, unchanged
 ```
 

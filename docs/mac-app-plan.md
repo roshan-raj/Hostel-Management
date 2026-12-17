@@ -74,10 +74,11 @@ the app on a Mac. The Inter font is bundled, so text looks the same everywhere.
    from `Assets/app.png`.
 3. Signs it **ad-hoc** (`codesign --sign -`). Apple silicon refuses to run code with
    no signature at all; ad-hoc is free and needs no account.
-4. Zips it with `ditto`, which keeps the bundle's permissions intact.
+4. Puts it in a `.dmg` disk image with a shortcut to Applications, so installing is
+   one drag. CI then opens the image and starts the app from it, as a check.
 
 It builds for Apple silicon (`osx-arm64`) only; Intel Macs aren't supported. The
-release workflow attaches the zip next to the Windows one.
+release workflow attaches the `.dmg` next to the Windows zip.
 
 ### No Apple Developer account
 
@@ -94,4 +95,4 @@ without changing the app.
 - **Try it on a real Mac.** CI builds the bundle and starts it headless, but only a
   person can check that windows, keyboard, scrolling and the menu bar feel right.
 - **Mac touches:** a proper app menu (About, Quit, Edit with copy and paste), ⌘
-  shortcuts such as ⌘N for "Add", and a `.dmg` with a drag-to-Applications window.
+  shortcuts such as ⌘N for "Add", and a background picture for the `.dmg` window.

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Builds "Hostel Management.app" for Apple silicon Macs (M1 and later) and zips it.
+# Builds "Hostel Management.app" for Apple silicon Macs (M1 and later) and puts it in
+# a .dmg disk image: opening it shows the app beside an Applications shortcut, so
+# installing is one drag.
 #
 #   scripts/package-mac.sh <version> [output-dir]
 #
@@ -8,7 +10,7 @@
 # Intel Macs aren't supported, so there's no osx-x64 build.
 #
 # Run it on a Mac (CI uses a GitHub macOS runner): it needs sips, iconutil, codesign
-# and ditto, which come with macOS.
+# and hdiutil, which come with macOS.
 #
 # The app is self-contained, so the person opening it needs nothing else installed.
 # It is NOT signed with an Apple Developer ID or notarized; it gets an "ad-hoc"
@@ -91,8 +93,14 @@ echo "Signing ad-hoc..."
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict "$app"
 
-# ditto keeps the bundle's permissions and symlinks; plain zip can break them.
-zip="$out/HostelManagement-$label.zip"
-rm -f "$zip"
-ditto -c -k --keepParent "$app" "$zip"
-echo "Made $zip"
+echo "Making the disk image..."
+# The image holds the app and a shortcut to /Applications, which Finder shows side by
+# side when the image is opened. UDZO is the usual compressed, read-only format.
+stage="$work/dmg"
+mkdir -p "$stage"
+cp -R "$app" "$stage/"
+ln -s /Applications "$stage/Applications"
+dmg="$out/HostelManagement-$label.dmg"
+rm -f "$dmg"
+hdiutil create -volname "Hostel Management" -srcfolder "$stage" -fs HFS+ -format UDZO -ov "$dmg"
+echo "Made $dmg"

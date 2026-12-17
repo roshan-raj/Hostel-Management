@@ -59,8 +59,8 @@ The app applies new migrations on its next start.
 - **Windows:** builds everything, runs the tests, publishes a win-x64 build and
   takes screenshots. Both are attached to the workflow run as artifacts.
 - **macOS:** builds the Mac app, packages `Hostel Management.app` for Apple silicon
-  with `scripts/package-mac.sh`, starts the packaged app to take its screenshots, and
-  attaches the zip and the screenshots as artifacts.
+  in a `.dmg` with `scripts/package-mac.sh`, starts the app from the `.dmg` to take
+  its screenshots, and attaches the `.dmg` and the screenshots as artifacts.
 
 ## Releases
 
@@ -84,8 +84,8 @@ It runs the tests, then builds in parallel:
 
 - a self-contained single-file `HostelManagement.exe` for win-x64, zipped with the
   README and licence;
-- `Hostel Management.app` for Apple silicon Macs, zipped. Intel Macs aren't supported.
+- `Hostel Management.app` for Apple silicon Macs, in a `.dmg`. Intel Macs aren't supported.
 
-A last job attaches both zips to a GitHub Release named after the tag. Nothing
+A last job attaches both files to a GitHub Release named after the tag. Nothing
 is signed with a paid certificate: see the README for the one-time step on each
 platform.

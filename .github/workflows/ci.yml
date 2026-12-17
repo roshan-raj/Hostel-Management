@@ -6,8 +6,8 @@
 #   screenshots of every screen with the app's --snapshots switch. Both are uploaded
 #   as artifacts on the workflow run.
 # - "mac" builds the Avalonia Mac app, packages "Hostel Management.app" for Apple
-#   silicon, checks that the packaged app really starts by taking its screenshots,
-#   and uploads both the zip and the screenshots.
+#   silicon in a .dmg, checks that the app in the .dmg really starts by taking its
+#   screenshots, and uploads both the .dmg and the screenshots.
 name: CI
 
 on:
@@ -92,17 +92,22 @@ jobs:
         run: dotnet build src/HostelManagement.Mac/HostelManagement.Mac.csproj -c Release
       - name: Package Hostel Management.app (Apple silicon)
         run: scripts/package-mac.sh 2.0.0-ci artifacts
-      - name: Take screenshots with the packaged app
+      - name: Take screenshots with the app from the .dmg
         # Unlike Windows, this runs headless, so it's reliable enough to fail the build:
-        # a broken bundle (missing native library, bad signature) shows up here.
+        # a broken image or bundle (missing native library, bad signature) shows up here.
+        env:
+          SHOTS: ${{ github.workspace }}/snapshots-mac
         run: |
-          "publish/osx-arm64/Hostel Management.app/Contents/MacOS/HostelManagement" --snapshots "$PWD/snapshots-mac"
-          ls -l snapshots-mac
+          mnt="$(mktemp -d)"
+          hdiutil attach artifacts/HostelManagement-mac-arm64.dmg -nobrowse -readonly -mountpoint "$mnt"
+          "$mnt/Hostel Management.app/Contents/MacOS/HostelManagement" --snapshots "$SHOTS"
+          hdiutil detach "$mnt"
+          ls -l "$SHOTS"
       - name: Upload app
         uses: actions/upload-artifact@v4
         with:
           name: HostelManagement-mac-arm64
-          path: artifacts/HostelManagement-mac-arm64.zip
+          path: artifacts/HostelManagement-mac-arm64.dmg
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

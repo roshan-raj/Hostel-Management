@@ -78,8 +78,8 @@ created on first start at `%LOCALAPPDATA%\HostelManagement\hostel.db` on Windows
 
 ## Download
 
-Each [release](https://github.com/roshan-raj/Hostel-Management/releases) has a zip
-for each computer. Nothing else needs installing.
+Each [release](https://github.com/roshan-raj/Hostel-Management/releases) has a
+download for Windows and one for the Mac. Nothing else needs installing.
 
 ### Windows
 
@@ -89,10 +89,11 @@ The exe isn't code-signed, so Windows SmartScreen may warn the first time: choos
 
 ### Mac
 
-1. Download `HostelManagement-mac-arm64.zip`. It runs on Apple silicon Macs (M1 or
+1. Download `HostelManagement-mac-arm64.dmg`. It runs on Apple silicon Macs (M1 or
    later); Intel Macs aren't supported. If you're not sure, open the Apple menu and
    choose **About This Mac**: it says "Chip: Apple M…" on Apple silicon.
-2. Unzip it and drag **Hostel Management** into your **Applications** folder.
+2. Open it. A window shows **Hostel Management** next to an **Applications** folder:
+   drag the app onto the folder, then eject the disk image.
 3. Open it. The first time, macOS says it can't check the app for malicious software
    and won't open it. That's expected: the app is shared between friends, so it
    isn't signed with a paid Apple Developer account. To allow it, once:
@@ -124,7 +125,7 @@ open "/Applications/Hostel Management.app" --args --demo
 | `src/HostelManagement.Mac` | The Mac app: Avalonia screens and styles. |
 | `tests/HostelManagement.Core.Tests` | Tests for every business rule. |
 | `tests/HostelManagement.Presentation.Tests` | Tests for the shared screen logic. |
-| `scripts/package-mac.sh` | Builds and zips `Hostel Management.app` (used by CI). |
+| `scripts/package-mac.sh` | Builds `Hostel Management.app` and its `.dmg` (used by CI). |
 | `legacy/` | The original 2018 WinForms app, for reference. |
 | `docs/` | Architecture, development notes, code review and the Mac plan. |
 
