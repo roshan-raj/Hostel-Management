@@ -53,12 +53,21 @@ The app applies new migrations on its next start.
 
 ## Releases
 
-`.github/workflows/release.yml` runs when a version tag is pushed:
+`.github/workflows/release.yml` publishes a release. Start it either way:
 
-```powershell
-git tag v2.0.0
-git push origin v2.0.0
-```
+- **From the browser or a phone:** open the repo's **Actions** tab, pick **Release**,
+  press **Run workflow**, keep the branch on `master`, type the version (for example
+  `v2.0.0`) and press **Run workflow** again. The workflow creates the tag itself.
+- **From a terminal:** push a version tag.
+
+  ```powershell
+  git tag v2.0.0
+  git push origin v2.0.0
+  ```
+
+A version with a suffix, such as `v2.1.0-beta.1`, is published as a pre-release. The
+run stops early if the version is malformed, if a manual run isn't on `master`, or if
+that version already has a release.
 
 It runs the tests, publishes a self-contained single-file `HostelManagement.exe`
 for win-x64, zips it with the README and licence, and attaches the zip to a GitHub

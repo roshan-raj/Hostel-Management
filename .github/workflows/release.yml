@@ -1,8 +1,12 @@
-# Publishes a Windows release when a version tag such as v2.0.0 is pushed.
+# Publishes a Windows release, started either of two ways:
+#
+#   - Pushing a version tag such as v2.0.0.
+#   - Pressing "Run workflow" on the Actions tab (works from a phone too), on master,
+#     with the version to release. The workflow creates the tag on that commit itself.
 #
 # Builds a self-contained, single-file HostelManagement.exe for 64-bit Windows (no
 # .NET install needed), zips it and attaches the zip to a GitHub Release for the tag.
-# Running it by hand (workflow_dispatch) builds the zip as an artifact only.
+# A version with a suffix, such as v2.1.0-beta.1, is marked as a pre-release.
 #
 # The exe isn't code-signed, so Windows SmartScreen warns on first run
 # ("More info" → "Run anyway").
@@ -12,6 +16,12 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, as a tag (for example v2.0.0)"
+        required: true
+        default: "v2.0.0"
+        type: string
 
 permissions:
   contents: write
@@ -30,29 +40,50 @@ jobs:
         with:
           global-json-file: global.json
 
+      # Settles the tag name and version, and stops early on anything that would
+      # produce a bad release: a malformed version, a manual run off master, or a
+      # tag that already has a release.
       - name: Work out the version
         id: version
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Passed through env, not pasted into the script, so input text can't run as code.
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          # v2.0.0 -> 2.0.0; a manual run uses the version in Directory.Build.props.
-          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '' }
-          "version=$version" >> $env:GITHUB_OUTPUT
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            if ($env:GITHUB_REF -ne 'refs/heads/master') {
+              throw "Run this workflow on master, so the release matches what's merged."
+            }
+            $tag = $env:INPUT_VERSION.Trim()
+          } else {
+            $tag = $env:GITHUB_REF_NAME
+          }
+          if ($tag -notmatch '^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') {
+            throw "'$tag' isn't a version tag like v2.0.0."
+          }
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) { throw "Release $tag already exists." }
+          $global:LASTEXITCODE = 0
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$($tag.TrimStart('v'))" >> $env:GITHUB_OUTPUT
+          "prerelease=$($tag.Contains('-'))" >> $env:GITHUB_OUTPUT
 
       - name: Test
         run: dotnet test --solution HostelManagement.slnx -c Release
 
       - name: Publish single-file exe
         shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          $props = @()
-          if ('${{ steps.version.outputs.version }}') { $props += '-p:Version=${{ steps.version.outputs.version }}' }
           dotnet publish src/HostelManagement.Wpf/HostelManagement.Wpf.csproj `
             -c Release -r win-x64 --self-contained true `
             -p:PublishSingleFile=true `
             -p:IncludeNativeLibrariesForSelfExtract=true `
             -p:EnableCompressionInSingleFile=true `
             -p:DebugType=none `
-            @props -o publish
+            "-p:Version=$env:VERSION" -o publish
 
       - name: Zip
         shell: pwsh
@@ -66,10 +97,14 @@ jobs:
           name: HostelManagement-win-x64
           path: HostelManagement-win-x64.zip
 
+      # On a manual run the tag doesn't exist yet: --target makes `gh` create it on
+      # the commit this run built. A tag made with GITHUB_TOKEN doesn't start this
+      # workflow again, so there's no second run.
       - name: Create GitHub release
-        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
         shell: pwsh
         run: |
           $notes = @"
@@ -80,5 +115,7 @@ jobs:
           - Your data is kept in ``%LOCALAPPDATA%\HostelManagement\hostel.db``.
           - To try it with sample data, run ``HostelManagement.exe --demo`` and sign in as ``warden`` / ``demo-password``.
           "@
-          gh release create $env:GITHUB_REF_NAME HostelManagement-win-x64.zip `
-            --title "Hostel Management $env:GITHUB_REF_NAME" --notes $notes
+          $flags = @('--target', $env:GITHUB_SHA)
+          if ($env:PRERELEASE -eq 'True') { $flags += '--prerelease' }
+          gh release create $env:TAG HostelManagement-win-x64.zip `
+            --title "Hostel Management $env:TAG" --notes $notes @flags
