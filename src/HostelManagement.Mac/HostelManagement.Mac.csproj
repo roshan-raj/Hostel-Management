@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Mac front end: Avalonia UI with its Fluent theme, following the macOS
+    light/dark setting and accent colour. It shares HostelManagement.Core (rules and
+    data) and HostelManagement.Presentation (view models) with the Windows app, so
+    only the screens live here.
+
+    It's plain .NET, so it also builds and runs on Linux and Windows. CI uses that to
+    render screenshots without a Mac; the release is built for macOS only.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>HostelManagement.Mac</RootNamespace>
+    <AssemblyName>HostelManagement</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- CA1822: view and converter members stay instance members so XAML can use them. -->
+    <NoWarn>$(NoWarn);CA1822</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" />
+    <!-- Only used by the snapshot mode (dash-dash snapshots), which renders screens
+         off-screen for the README screenshots. -->
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Avalonia.Skia" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HostelManagement.Presentation\HostelManagement.Presentation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+</Project>

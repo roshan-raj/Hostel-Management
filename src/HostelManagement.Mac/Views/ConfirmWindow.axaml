@@ -1,0 +1,15 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="HostelManagement.Mac.Views.ConfirmWindow"
+        Width="420" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <!-- A yes/no question, e.g. "Delete room 101?". Returns true from ShowDialog when confirmed. -->
+    <StackPanel Margin="24">
+        <TextBlock x:Name="HeadingText" Classes="sectionTitle" />
+        <TextBlock x:Name="MessageText" TextWrapping="Wrap" Margin="0,10,0,24" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Cancel" IsCancel="True" Padding="14,7" Click="OnCancel" />
+            <Button x:Name="ActionButton" Classes="accent" IsDefault="True" Padding="14,7" Click="OnConfirm" />
+        </StackPanel>
+    </StackPanel>
+</Window>

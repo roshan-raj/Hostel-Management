@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using HostelManagement.Core.Services;
 
-namespace HostelManagement.Wpf.ViewModels;
+namespace HostelManagement.Presentation.ViewModels;
 
 /// <summary>
 /// The first window. On a brand-new database it creates the first warden account;

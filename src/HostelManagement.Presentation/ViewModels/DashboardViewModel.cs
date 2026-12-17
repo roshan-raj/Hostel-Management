@@ -2,14 +2,14 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using HostelManagement.Core.Services;
 
-namespace HostelManagement.Wpf.ViewModels;
+namespace HostelManagement.Presentation.ViewModels;
 
 /// <summary>Home page: headline numbers and rooms with free beds.</summary>
 public sealed partial class DashboardViewModel(DashboardService dashboard, RoomService rooms, TimeProvider clock) : PageViewModel
 {
     public override string Title => "Dashboard";
 
-    public override string Glyph => "\uE80F";
+    public override PageIcon Icon => PageIcon.Dashboard;
 
     [ObservableProperty]
     public partial DashboardStats? Stats { get; set; }

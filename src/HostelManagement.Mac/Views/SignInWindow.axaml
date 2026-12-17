@@ -1,0 +1,52 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HostelManagement.Presentation.ViewModels"
+        x:Class="HostelManagement.Mac.Views.SignInWindow"
+        x:DataType="vm:SignInViewModel"
+        Title="Hostel Management"
+        Icon="/Assets/app.png"
+        Width="900" Height="600" MinWidth="720" MinHeight="540"
+        WindowStartupLocation="CenterScreen">
+    <Grid ColumnDefinitions="5*,6*">
+        <!-- Left: accent-coloured welcome panel. -->
+        <Border Background="{DynamicResource AccentBrush}">
+            <StackPanel VerticalAlignment="Center" Margin="48">
+                <Border Width="72" Height="72" CornerRadius="16" HorizontalAlignment="Left"
+                        Background="{DynamicResource OnAccentBrush}">
+                    <Path Classes="icon" Data="{StaticResource IconRooms}" Width="36" Height="36" StrokeThickness="2.2"
+                          Stroke="{DynamicResource AccentBrush}" HorizontalAlignment="Center" />
+                </Border>
+                <TextBlock Text="Hostel Management" FontSize="32" FontWeight="SemiBold" Margin="0,24,0,8"
+                           TextWrapping="Wrap" Foreground="{DynamicResource OnAccentBrush}" />
+                <TextBlock Text="Rooms, students and the mess, in one place."
+                           FontSize="16" TextWrapping="Wrap" Opacity="0.9" Foreground="{DynamicResource OnAccentBrush}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Right: the form. -->
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="56,32" MaxWidth="380">
+            <TextBlock Text="{Binding Heading}" Classes="pageTitle" />
+            <TextBlock Text="{Binding Subheading}" Classes="caption" FontSize="14" Margin="0,8,0,20" />
+
+            <Border Classes="errorBanner" IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+            </Border>
+
+            <TextBlock Text="Username" Classes="fieldLabel" Margin="0,0,0,6" />
+            <TextBox x:Name="UsernameBox" Text="{Binding Username}" AutomationProperties.Name="Username" />
+
+            <TextBlock Text="Password" Classes="fieldLabel" />
+            <!-- Not bound: the view model gets the password only when the form is sent. -->
+            <TextBox x:Name="PasswordBox" PasswordChar="•" AutomationProperties.Name="Password" />
+
+            <StackPanel IsVisible="{Binding IsFirstRun}">
+                <TextBlock Text="Confirm password" Classes="fieldLabel" />
+                <TextBox x:Name="ConfirmBox" PasswordChar="•" AutomationProperties.Name="Confirm password" />
+            </StackPanel>
+
+            <Button Content="{Binding ActionLabel}" IsDefault="True" Margin="0,28,0,0"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="12,8"
+                    Classes="accent" IsEnabled="{Binding !IsBusy}" Click="OnSubmit" />
+        </StackPanel>
+    </Grid>
+</Window>

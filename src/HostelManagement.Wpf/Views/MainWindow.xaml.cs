@@ -1,5 +1,5 @@
 using System.Windows;
-using HostelManagement.Wpf.ViewModels;
+using HostelManagement.Presentation.ViewModels;
 
 namespace HostelManagement.Wpf.Views;
 

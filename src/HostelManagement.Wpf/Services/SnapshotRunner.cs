@@ -5,7 +5,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using HostelManagement.Core.Data;
 using HostelManagement.Core.Services;
-using HostelManagement.Wpf.ViewModels;
+using HostelManagement.Presentation.ViewModels;
 using HostelManagement.Wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
 

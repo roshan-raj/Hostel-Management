@@ -2,12 +2,8 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Threading;
-using HostelManagement.Core.Data;
-using HostelManagement.Core.Security;
-using HostelManagement.Core.Services;
+using HostelManagement.Presentation.Services;
 using HostelManagement.Wpf.Services;
-using HostelManagement.Wpf.ViewModels;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HostelManagement.Wpf;
@@ -71,43 +67,10 @@ public partial class App : Application
         base.OnExit(e);
     }
 
-    private static async Task<ServiceProvider> BuildServicesAsync(AppOptions options)
-    {
-        var dbFactory = HostelDbContextFactory.ForFile(options.DatabasePath);
-        await HostelDatabase.MigrateAsync(dbFactory);
-
-        var services = new ServiceCollection()
-            .AddSingleton(options)
-            .AddSingleton(TimeProvider.System)
-            .AddSingleton(dbFactory)
-            .AddSingleton<IDbContextFactory<HostelDbContext>>(dbFactory)
-            .AddSingleton<PasswordHasher>()
-            .AddSingleton<AuthService>()
-            .AddSingleton<RoomService>()
-            .AddSingleton<StudentService>()
-            .AddSingleton<MessService>()
-            .AddSingleton<DashboardService>()
+    private static Task<ServiceProvider> BuildServicesAsync(AppOptions options) =>
+        AppServices.BuildAsync(options, services => services
             .AddSingleton<IDialogService, DialogService>()
-            .AddSingleton<WindowNavigator>()
-            // View models are created fresh for each window, so a sign-out starts clean.
-            .AddTransient<SignInViewModel>()
-            .AddTransient<MainViewModel>()
-            .AddTransient<DashboardViewModel>()
-            .AddTransient<RoomsViewModel>()
-            .AddTransient<StudentsViewModel>()
-            .AddTransient<MessViewModel>()
-            .BuildServiceProvider();
-
-        if (options.Demo)
-        {
-            await DemoData.SeedAsync(
-                dbFactory,
-                services.GetRequiredService<AuthService>(),
-                DateOnly.FromDateTime(DateTime.Today));
-        }
-
-        return services;
-    }
+            .AddSingleton<WindowNavigator>());
 
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {

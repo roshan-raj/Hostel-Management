@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using HostelManagement.Core.Services;
 
-namespace HostelManagement.Wpf.ViewModels;
+namespace HostelManagement.Presentation.ViewModels;
 
 /// <summary>
 /// Base for the pages in the left-hand menu: a title and icon, a busy flag, and
@@ -13,8 +13,9 @@ public abstract partial class PageViewModel : ObservableObject
 
     public abstract string Title { get; }
 
-    /// <summary>Glyph from the Segoe Fluent Icons / Segoe MDL2 Assets font.</summary>
-    public abstract string Glyph { get; }
+    /// <summary>Which icon the menu shows. Each app draws it in its own way (a Segoe
+    /// font glyph on Windows, a vector path on the Mac).</summary>
+    public abstract PageIcon Icon { get; }
 
     [ObservableProperty]
     public partial bool IsBusy { get; set; }

@@ -1,7 +1,7 @@
 using System.Windows;
 using HostelManagement.Core.Services;
 using HostelManagement.Wpf.Services;
-using HostelManagement.Wpf.ViewModels;
+using HostelManagement.Presentation.ViewModels;
 
 namespace HostelManagement.Wpf.Views;
 

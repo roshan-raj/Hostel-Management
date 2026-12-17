@@ -1,0 +1,104 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HostelManagement.Presentation.ViewModels"
+             xmlns:svc="using:HostelManagement.Core.Services"
+             x:Class="HostelManagement.Mac.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="36,32,36,32">
+            <TextBlock Text="Dashboard" Classes="pageTitle" />
+            <TextBlock Text="{Binding CurrentMonth, StringFormat='How the hostel looks today · {0}'}"
+                       Classes="caption" FontSize="14" Margin="0,4,0,24" />
+
+            <Border Classes="errorBanner" IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Four headline cards -->
+            <UniformGrid Columns="4" Margin="-8,0,-8,0">
+                <Border Classes="card" Margin="8">
+                    <StackPanel>
+                        <Border Classes="iconBadge">
+                            <Path Classes="icon onAccent" Data="{StaticResource IconRooms}" HorizontalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="{Binding Stats.RoomCount, FallbackValue=''}" Classes="statValue" />
+                        <TextBlock Text="Rooms" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Stats.AvailableRooms, StringFormat='{}{0} with a free bed', FallbackValue=''}" Classes="caption" />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" Margin="8">
+                    <StackPanel>
+                        <Border Classes="iconBadge">
+                            <Path Classes="icon onAccent" Data="{StaticResource IconDashboard}" HorizontalAlignment="Center" />
+                        </Border>
+                        <TextBlock Classes="statValue">
+                            <Run Text="{Binding Stats.OccupiedBeds, FallbackValue=''}" /><Run Text=" / " FontSize="20" /><Run Text="{Binding Stats.TotalBeds, FallbackValue=''}" FontSize="20" />
+                        </TextBlock>
+                        <TextBlock Text="Beds taken" FontWeight="SemiBold" />
+                        <ProgressBar Value="{Binding Stats.Occupancy, FallbackValue=0}" Maximum="1" MinHeight="4" Height="4" Margin="0,8,0,4" />
+                        <TextBlock Classes="caption">
+                            <Run Text="{Binding Stats.Occupancy, Converter={StaticResource Percent}, FallbackValue=''}" /><Run Text=" full · " /><Run Text="{Binding Stats.FreeBeds, FallbackValue=''}" /><Run Text=" free" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" Margin="8">
+                    <StackPanel>
+                        <Border Classes="iconBadge">
+                            <Path Classes="icon onAccent" Data="{StaticResource IconStudents}" HorizontalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="{Binding Stats.StudentCount, FallbackValue=''}" Classes="statValue" />
+                        <TextBlock Text="Students" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Stats.MessStudentCount, StringFormat='{}{0} eat in the mess', FallbackValue=''}" Classes="caption" />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" Margin="8">
+                    <StackPanel>
+                        <Border Classes="iconBadge">
+                            <Path Classes="icon onAccent" Data="{StaticResource IconMess}" HorizontalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="{Binding Stats.MessSpendThisMonth, Converter={StaticResource Rupees}, FallbackValue=''}" Classes="statValue" />
+                        <TextBlock Text="Mess spend" FontWeight="SemiBold" />
+                        <TextBlock Text="This month so far" Classes="caption" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Rooms with space -->
+            <Border Classes="card" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="Rooms with free beds" Classes="sectionTitle" />
+                    <TextBlock Text="Where the next student can go." Classes="caption" Margin="0,2,0,12" />
+                    <TextBlock Text="Every room is full." Classes="caption" FontSize="14"
+                               IsVisible="{Binding !RoomsWithSpace.Count}" />
+                    <ItemsControl ItemsSource="{Binding RoomsWithSpace}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="svc:RoomSummary">
+                                <Border Margin="0,0,12,12" Padding="14,12" CornerRadius="6"
+                                        Background="{DynamicResource SubtleFillBrush}">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Classes="success"
+                                                   Text="{Binding FreeBeds, StringFormat='{}{0} free'}" />
+                                        <StackPanel>
+                                            <TextBlock FontWeight="SemiBold" Text="{Binding Number, StringFormat='Room {0}'}" />
+                                            <TextBlock Classes="caption">
+                                                <Run Text="{Binding Type, Converter={StaticResource RoomTypeLabel}}" /><Run Text=" · " /><Run Text="{Binding MonthlyRent, Converter={StaticResource Rupees}}" /><Run Text=" a bed" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

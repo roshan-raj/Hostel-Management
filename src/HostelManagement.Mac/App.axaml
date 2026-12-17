@@ -1,0 +1,29 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:HostelManagement.Mac.Converters"
+             x:Class="HostelManagement.Mac.App"
+             Name="Hostel Management"
+             RequestedThemeVariant="Default">
+    <!-- RequestedThemeVariant="Default" follows the Mac's light/dark setting. -->
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+        <StyleInclude Source="/Themes/Styles.axaml" />
+    </Application.Styles>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Themes/Colors.axaml" />
+                <ResourceInclude Source="/Themes/Icons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <conv:RupeesConverter x:Key="Rupees" />
+            <conv:PercentConverter x:Key="Percent" />
+            <conv:RoomTypeLabelConverter x:Key="RoomTypeLabel" />
+            <conv:MonthNameConverter x:Key="MonthName" />
+            <conv:PageIconConverter x:Key="PageIcon" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

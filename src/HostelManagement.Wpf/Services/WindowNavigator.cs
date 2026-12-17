@@ -1,6 +1,6 @@
 using System.Windows;
 using HostelManagement.Core.Services;
-using HostelManagement.Wpf.ViewModels;
+using HostelManagement.Presentation.ViewModels;
 using HostelManagement.Wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
 

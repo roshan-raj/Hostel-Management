@@ -1,0 +1,127 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HostelManagement.Presentation.ViewModels"
+             xmlns:svc="using:HostelManagement.Core.Services"
+             x:Class="HostelManagement.Mac.Views.RoomsView"
+             x:DataType="vm:RoomsViewModel">
+    <Grid Margin="36,32,36,28" RowDefinitions="Auto,Auto,*">
+
+        <!-- Header: title, filters and the Add button -->
+        <DockPanel Margin="0,0,0,20">
+            <Button DockPanel.Dock="Right" Classes="accent" Command="{Binding NewRoomCommand}"
+                    Margin="12,0,0,0" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Path Classes="icon onAccent" Data="{StaticResource IconAdd}" Width="12" Height="12" />
+                    <TextBlock Text="Add room" />
+                </StackPanel>
+            </Button>
+            <TextBox DockPanel.Dock="Right" Width="260" VerticalAlignment="Center"
+                     PlaceholderText="Search room or description" Text="{Binding SearchText}">
+                <TextBox.InnerLeftContent>
+                    <Path Classes="icon" Data="{StaticResource IconSearch}" Width="14" Height="14" Margin="10,0,0,0"
+                          Stroke="{DynamicResource TextSecondaryBrush}" />
+                </TextBox.InnerLeftContent>
+            </TextBox>
+            <CheckBox DockPanel.Dock="Right" Content="Only rooms with space" Margin="0,0,16,0"
+                      VerticalAlignment="Center" IsChecked="{Binding OnlyAvailable}" />
+            <StackPanel>
+                <TextBlock Text="Rooms" Classes="pageTitle" />
+                <TextBlock Text="Pick a room to edit it." Classes="caption" FontSize="14" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Banners -->
+        <StackPanel Grid.Row="1">
+            <Border Classes="errorBanner" IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+            </Border>
+            <Border Classes="successBanner" IsVisible="{Binding HasStatus}">
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+            <!-- Room list -->
+            <Border Classes="card" Padding="4">
+                <DataGrid Classes="list" ItemsSource="{Binding Rooms}" SelectedItem="{Binding SelectedRoom}"
+                          AutomationProperties.Name="Rooms">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn x:DataType="svc:RoomSummary" Header="Room" Binding="{Binding Number}" Width="76" FontWeight="SemiBold" />
+                        <DataGridTextColumn x:DataType="svc:RoomSummary" Header="Type" Binding="{Binding Type, Converter={StaticResource RoomTypeLabel}}" Width="96" />
+                        <DataGridTemplateColumn Header="Beds taken" Width="150">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="svc:RoomSummary">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
+                                        <ProgressBar Width="70" MinWidth="70" Height="4" MinHeight="4" Maximum="{Binding Capacity}"
+                                                     Value="{Binding Occupied}" VerticalAlignment="Center" />
+                                        <TextBlock Margin="10,0,0,0" VerticalAlignment="Center">
+                                            <Run Text="{Binding Occupied}" /><Run Text=" of " /><Run Text="{Binding Capacity}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Status" Width="86">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <!-- Avalonia has no data triggers, so two labels take turns. -->
+                                <DataTemplate DataType="svc:RoomSummary">
+                                    <Panel Margin="12,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Full" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   IsVisible="{Binding !IsAvailable}" />
+                                        <TextBlock Text="{Binding FreeBeds, StringFormat='{}{0} free'}" FontWeight="SemiBold"
+                                                   Classes="success" IsVisible="{Binding IsAvailable}" />
+                                    </Panel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn x:DataType="svc:RoomSummary" Header="Rent per bed" Binding="{Binding MonthlyRent, Converter={StaticResource Rupees}}" Width="124" />
+                        <DataGridTextColumn x:DataType="svc:RoomSummary" Header="Description" Binding="{Binding Description}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Add / edit panel -->
+            <Border Grid.Column="1" Classes="card" Width="320" Margin="16,0,0,0" IsVisible="{Binding IsEditorOpen}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Right" Classes="iconButton" Command="{Binding CloseEditorCommand}"
+                                ToolTip.Tip="Close" AutomationProperties.Name="Close">
+                            <Path Classes="icon" Data="{StaticResource IconClose}" Width="12" Height="12" />
+                        </Button>
+                        <TextBlock Text="{Binding EditorTitle}" Classes="sectionTitle" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,20,0,0">
+                        <Button Content="Delete" Command="{Binding DeleteCommand}" IsVisible="{Binding IsExistingRoom}" />
+                        <Button Content="Save" Classes="accent wide" Command="{Binding SaveCommand}" IsDefault="True" />
+                    </StackPanel>
+
+                    <ScrollViewer>
+                        <StackPanel>
+                            <TextBlock Text="{Binding OccupancyNote}" Classes="caption" Margin="0,4,0,0" />
+                            <TextBlock Text="Room number" Classes="fieldLabel" />
+                            <TextBox Text="{Binding RoomNumber}" AutomationProperties.Name="Room number" />
+                            <TextBlock Text="Type" Classes="fieldLabel" />
+                            <ComboBox ItemsSource="{Binding RoomTypes}" SelectedItem="{Binding SelectedType}"
+                                      DisplayMemberBinding="{ReflectionBinding Label}"
+                                      HorizontalAlignment="Stretch" AutomationProperties.Name="Room type" />
+                            <Grid ColumnDefinitions="*,12,*">
+                                <StackPanel>
+                                    <TextBlock Text="Beds" Classes="fieldLabel" />
+                                    <TextBox Text="{Binding CapacityText}" AutomationProperties.Name="Beds" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Rent per bed (₹)" Classes="fieldLabel" />
+                                    <TextBox Text="{Binding RentText}" AutomationProperties.Name="Rent per bed" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="Description" Classes="fieldLabel" />
+                            <TextBox Text="{Binding Description}" TextWrapping="Wrap" MinHeight="64"
+                                     VerticalContentAlignment="Top" AutomationProperties.Name="Description" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,79 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HostelManagement.Presentation.ViewModels"
+        xmlns:views="using:HostelManagement.Mac.Views"
+        x:Class="HostelManagement.Mac.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Hostel Management"
+        Icon="/Assets/app.png"
+        Width="1280" Height="800" MinWidth="1000" MinHeight="640"
+        WindowStartupLocation="CenterScreen">
+    <Window.DataTemplates>
+        <!-- Each page view model is shown with its matching view. -->
+        <DataTemplate DataType="vm:DashboardViewModel">
+            <views:DashboardView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:RoomsViewModel">
+            <views:RoomsView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:StudentsViewModel">
+            <views:StudentsView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:MessViewModel">
+            <views:MessView />
+        </DataTemplate>
+    </Window.DataTemplates>
+
+    <Grid ColumnDefinitions="240,*">
+        <!-- Left-hand menu -->
+        <Border Background="{DynamicResource SidebarBrush}"
+                BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="12,20,12,16">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,24">
+                    <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource AccentBrush}">
+                        <Path Classes="icon onAccent" Data="{StaticResource IconRooms}" Width="18" Height="18"
+                              HorizontalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Hostel" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Text="Management" Classes="caption" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Signed-in user and sign-out, pinned to the bottom. -->
+                <Border DockPanel.Dock="Bottom" Padding="8,12,4,0"
+                        BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="iconButton" Command="{Binding SignOutCommand}"
+                                ToolTip.Tip="Sign out" AutomationProperties.Name="Sign out">
+                            <Path Classes="icon" Data="{StaticResource IconSignOut}" />
+                        </Button>
+                        <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource AccentBrush}">
+                            <TextBlock Text="{Binding Initials}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}" />
+                        </Border>
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Username}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="Warden" Classes="caption" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <ListBox Classes="menu" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
+                         Background="Transparent" AutomationProperties.Name="Menu">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="vm:PageViewModel">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Classes="icon" Data="{Binding Icon, Converter={StaticResource PageIcon}}" />
+                                <TextBlock Text="{Binding Title}" Margin="14,0,0,0" FontSize="14" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- The open page -->
+        <ContentControl Grid.Column="1" Content="{Binding SelectedPage}" />
+    </Grid>
+</Window>

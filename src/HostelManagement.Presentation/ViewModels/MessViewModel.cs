@@ -3,9 +3,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HostelManagement.Core.Domain;
 using HostelManagement.Core.Services;
-using HostelManagement.Wpf.Services;
+using HostelManagement.Presentation.Services;
 
-namespace HostelManagement.Wpf.ViewModels;
+namespace HostelManagement.Presentation.ViewModels;
 
 /// <summary>Mess page: purchases for a month, the month's total, and who eats in the mess.</summary>
 public sealed partial class MessViewModel : PageViewModel
@@ -31,7 +31,7 @@ public sealed partial class MessViewModel : PageViewModel
 
     public override string Title => "Mess";
 
-    public override string Glyph => "\uE719";
+    public override PageIcon Icon => PageIcon.Mess;
 
     public IReadOnlyList<int> Years { get; }
 
@@ -191,7 +191,7 @@ public sealed partial class MessViewModel : PageViewModel
     private async Task DeleteAsync()
     {
         if (EditingId is not int id ||
-            !_dialogs.Confirm("Delete purchase", $"Delete {ItemName} from the mess accounts?", "Delete the purchase"))
+            !await _dialogs.ConfirmAsync("Delete purchase", $"Delete {ItemName} from the mess accounts?", "Delete the purchase"))
         {
             return;
         }
