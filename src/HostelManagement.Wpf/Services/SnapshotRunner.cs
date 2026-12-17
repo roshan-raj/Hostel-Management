@@ -111,6 +111,7 @@ internal sealed class SnapshotRunner(IServiceProvider services)
         var width = (int)Math.Ceiling(content.ActualWidth);
         var height = (int)Math.Ceiling(content.ActualHeight);
         var area = new Rect(0, 0, width, height);
+        var scale = content.LayoutTransform.Value.M11;
 
         // Paint the window background first so the PNG isn't transparent, then the
         // content through a brush pinned to exactly the content's own area. Always
@@ -123,7 +124,9 @@ internal sealed class SnapshotRunner(IServiceProvider services)
             {
                 Stretch = Stretch.Fill,
                 ViewboxUnits = BrushMappingMode.Absolute,
-                Viewbox = area,
+                // The brush sees the content as drawn on screen, after the
+                // LayoutTransform, so map that smaller area back to full size.
+                Viewbox = new Rect(0, 0, width * scale, height * scale),
             };
             context.DrawRectangle(brush, null, area);
         }
