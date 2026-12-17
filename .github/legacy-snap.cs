@@ -22,12 +22,24 @@ static class LegacySnap
             try
             {
                 var form = (Form)Activator.CreateInstance(app.GetType("HostelManagement." + name));
-                form.CreateControl();
+
+                // Drop the form's Load handler, which would query SQL Server, then show
+                // the form off-screen so every control gets drawn.
+                var loadKey = typeof(Form).GetField("EVENT_LOAD", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+                var events = (System.ComponentModel.EventHandlerList)typeof(System.ComponentModel.Component)
+                    .GetProperty("Events", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(form, null);
+                events[loadKey] = null;
+                form.StartPosition = FormStartPosition.Manual;
+                form.Location = new Point(-3000, -3000);
+                form.ShowInTaskbar = false;
+                form.Show();
+                Application.DoEvents();
                 using (var bitmap = new Bitmap(form.Width, form.Height))
                 {
                     form.DrawToBitmap(bitmap, new Rectangle(0, 0, form.Width, form.Height));
                     bitmap.Save(Path.Combine(args[1], name + ".png"), ImageFormat.Png);
                 }
+                form.Hide();
             }
             catch (Exception ex)
             {
