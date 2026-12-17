@@ -1,0 +1,28 @@
+<Application x:Class="HostelManagement.Wpf.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:HostelManagement.Wpf.Converters"
+             ThemeMode="System"
+             ShutdownMode="OnLastWindowClose">
+    <!--
+      ThemeMode="System" switches on WPF's built-in Fluent theme (the Windows 11 look)
+      and follows the user's light/dark setting. Colours below come from that theme
+      through DynamicResource keys, so they flip with it.
+    -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+            <conv:InverseBoolConverter x:Key="InverseBool" />
+            <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
+            <conv:NotNullToVisibilityConverter x:Key="NotNullToVisibility" />
+            <conv:RoomTypeLabelConverter x:Key="RoomTypeLabel" />
+            <conv:MonthNameConverter x:Key="MonthName" />
+            <conv:RupeesConverter x:Key="Rupees" />
+            <conv:PercentConverter x:Key="Percent" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,75 @@
+# Builds the solution and runs the tests on every push and pull request.
+#
+# - "core" runs on Linux: the shared HostelManagement.Core library and its tests
+#   are plain .NET, so they don't need Windows.
+# - "windows" builds the WPF app, publishes a ready-to-run win-x64 build and takes
+#   screenshots of every screen with the app's --snapshots switch. Both are uploaded
+#   as artifacts on the workflow run.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  core:
+    name: Core library and tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build src/HostelManagement.Core/HostelManagement.Core.csproj -c Release
+      - name: Test
+        run: dotnet test --project tests/HostelManagement.Core.Tests/HostelManagement.Core.Tests.csproj -c Release
+
+  windows:
+    name: WPF app (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build HostelManagement.slnx -c Release
+      - name: Test
+        run: dotnet test --solution HostelManagement.slnx -c Release --no-build
+      - name: Publish win-x64
+        run: >
+          dotnet publish src/HostelManagement.Wpf/HostelManagement.Wpf.csproj
+          -c Release -r win-x64 --self-contained false -o publish/win-x64
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: HostelManagement-win-x64
+          path: publish/win-x64
+      - name: Take screenshots
+        # Rendering on a CI runner can be flaky, so a failure here doesn't fail the build.
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath publish/win-x64/HostelManagement.exe `
+            -ArgumentList '--snapshots', "$PWD/snapshots" -PassThru -Wait
+          Get-ChildItem snapshots
+          if (Test-Path snapshots/error.txt) { Get-Content snapshots/error.txt }
+          exit $p.ExitCode
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: snapshots
+          if-no-files-found: ignore
+

@@ -1,0 +1,128 @@
+<UserControl x:Class="HostelManagement.Wpf.Views.StudentsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:HostelManagement.Wpf.ViewModels"
+             xmlns:views="clr-namespace:HostelManagement.Wpf.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:StudentsViewModel}">
+    <Grid Margin="36,32,36,28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,20">
+            <Button DockPanel.Dock="Right" Command="{Binding NewStudentCommand}" Style="{DynamicResource AccentButtonStyle}"
+                    Padding="14,7" Margin="12,0,0,0" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE8FA;" Style="{StaticResource Icon}" FontSize="12" />
+                    <TextBlock Text="Add student" Margin="8,0,0,0" />
+                </StackPanel>
+            </Button>
+            <views:SearchBox DockPanel.Dock="Right" Width="280" VerticalAlignment="Center"
+                             Placeholder="Search name, USN or room"
+                             Text="{Binding SearchText, Mode=TwoWay}" />
+            <StackPanel>
+                <TextBlock Text="Students" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="{Binding CountLabel}" Style="{StaticResource Caption}" FontSize="14" />
+            </StackPanel>
+        </DockPanel>
+
+        <StackPanel Grid.Row="1">
+            <Border Style="{StaticResource ErrorBanner}" Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+            </Border>
+            <Border Style="{StaticResource SuccessBanner}" Visibility="{Binding HasStatus, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource Card}" Padding="4">
+                <DataGrid Style="{StaticResource ListGrid}" ItemsSource="{Binding Students}"
+                          SelectedItem="{Binding SelectedStudent}" AutomationProperties.Name="Students">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*" MinWidth="150" FontWeight="SemiBold" />
+                        <DataGridTextColumn Header="USN" Binding="{Binding Usn}" Width="110" MinWidth="110" />
+                        <DataGridTextColumn Header="Room" Binding="{Binding RoomNumber}" Width="70" MinWidth="70" />
+                        <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="140" MinWidth="140" />
+                        <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="2*" MinWidth="150" />
+                        <DataGridTemplateColumn Header="Mess" Width="70" MinWidth="70">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="No" />
+                                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding TakesMess}" Value="True">
+                                                        <Setter Property="Text" Value="Yes" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource Card}" Width="320" Margin="16,0,0,0"
+                    Visibility="{Binding IsEditorOpen, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Right" Command="{Binding CloseEditorCommand}" ToolTip="Close"
+                                AutomationProperties.Name="Close" Padding="6" Background="Transparent" BorderThickness="0">
+                            <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="12" />
+                        </Button>
+                        <TextBlock Text="{Binding EditorTitle}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                        <Button Content="Check out" Command="{Binding CheckOutCommand}" Padding="14,7" Margin="0,0,8,0"
+                                Visibility="{Binding IsExistingStudent, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Content="Save" Command="{Binding SaveCommand}" IsDefault="True" Padding="20,7"
+                                Style="{DynamicResource AccentButtonStyle}" />
+                    </StackPanel>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="Full name" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Full name" />
+                            <TextBlock Text="USN" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding Usn, UpdateSourceTrigger=PropertyChanged}" CharacterCasing="Upper" AutomationProperties.Name="USN" />
+                            <TextBlock Text="Phone" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Phone" />
+                            <TextBlock Text="Email" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Email" />
+                            <TextBlock Text="Room" Style="{StaticResource FieldLabel}" />
+                            <ComboBox ItemsSource="{Binding RoomChoices}" SelectedItem="{Binding Room}" AutomationProperties.Name="Room">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <Run Text="{Binding Number, Mode=OneWay, StringFormat='Room {0}'}" FontWeight="SemiBold" /><Run Text=" · " /><Run Text="{Binding Type, Mode=OneWay, Converter={StaticResource RoomTypeLabel}}" /><Run Text=" · " /><Run Text="{Binding FreeBeds, Mode=OneWay, StringFormat='{}{0} free'}" />
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock Text="Only rooms with a free bed are listed." Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            <CheckBox Content="Eats in the mess" IsChecked="{Binding TakesMess}" Margin="0,16,0,0" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
