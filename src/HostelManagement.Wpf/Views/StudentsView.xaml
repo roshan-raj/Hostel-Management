@@ -50,12 +50,12 @@
                 <DataGrid Style="{StaticResource ListGrid}" ItemsSource="{Binding Students}"
                           SelectedItem="{Binding SelectedStudent}" AutomationProperties.Name="Students">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*" FontWeight="SemiBold" />
-                        <DataGridTextColumn Header="USN" Binding="{Binding Usn}" Width="120" />
-                        <DataGridTextColumn Header="Room" Binding="{Binding RoomNumber}" Width="70" />
-                        <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="150" />
-                        <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="2*" />
-                        <DataGridTemplateColumn Header="Mess" Width="70">
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*" MinWidth="150" FontWeight="SemiBold" />
+                        <DataGridTextColumn Header="USN" Binding="{Binding Usn}" Width="110" MinWidth="110" />
+                        <DataGridTextColumn Header="Room" Binding="{Binding RoomNumber}" Width="70" MinWidth="70" />
+                        <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="140" MinWidth="140" />
+                        <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="2*" MinWidth="150" />
+                        <DataGridTemplateColumn Header="Mess" Width="70" MinWidth="70">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock VerticalAlignment="Center">
@@ -79,7 +79,7 @@
                 </DataGrid>
             </Border>
 
-            <Border Grid.Column="1" Style="{StaticResource Card}" Width="340" Margin="16,0,0,0"
+            <Border Grid.Column="1" Style="{StaticResource Card}" Width="320" Margin="16,0,0,0"
                     Visibility="{Binding IsEditorOpen, Converter={StaticResource BoolToVisibility}}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top">

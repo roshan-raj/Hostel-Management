@@ -55,9 +55,9 @@
                 <DataGrid Style="{StaticResource ListGrid}" ItemsSource="{Binding Rooms}"
                           SelectedItem="{Binding SelectedRoom}" AutomationProperties.Name="Rooms">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Room" Binding="{Binding Number}" Width="90" FontWeight="SemiBold" />
-                        <DataGridTextColumn Header="Type" Binding="{Binding Type, Converter={StaticResource RoomTypeLabel}}" Width="90" />
-                        <DataGridTemplateColumn Header="Beds taken" Width="170">
+                        <DataGridTextColumn Header="Room" Binding="{Binding Number}" Width="70" MinWidth="70" FontWeight="SemiBold" />
+                        <DataGridTextColumn Header="Type" Binding="{Binding Type, Converter={StaticResource RoomTypeLabel}}" Width="80" MinWidth="80" />
+                        <DataGridTemplateColumn Header="Beds taken" Width="150" MinWidth="150">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -70,7 +70,7 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Status" Width="100">
+                        <DataGridTemplateColumn Header="Status" Width="90" MinWidth="90">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock VerticalAlignment="Center" FontWeight="SemiBold">
@@ -90,14 +90,14 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="Rent / month" Binding="{Binding MonthlyRent, Converter={StaticResource Rupees}}" Width="120" />
-                        <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" />
+                        <DataGridTextColumn Header="Rent per bed" Binding="{Binding MonthlyRent, Converter={StaticResource Rupees}}" Width="110" MinWidth="110" />
+                        <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" MinWidth="120" />
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>
 
             <!-- Add / edit panel -->
-            <Border Grid.Column="1" Style="{StaticResource Card}" Width="340" Margin="16,0,0,0"
+            <Border Grid.Column="1" Style="{StaticResource Card}" Width="320" Margin="16,0,0,0"
                     Visibility="{Binding IsEditorOpen, Converter={StaticResource BoolToVisibility}}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top">

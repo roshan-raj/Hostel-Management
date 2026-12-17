@@ -56,6 +56,7 @@ internal sealed class SnapshotRunner(IServiceProvider services)
         main.SignedIn(user);
         var window = new MainWindow { DataContext = main };
         window.Show();
+        FixSize(window, 1280, 800);
 
         foreach (var page in main.Pages)
         {
@@ -93,27 +94,39 @@ internal sealed class SnapshotRunner(IServiceProvider services)
     private static void Save(Window window, string path)
     {
         var content = (FrameworkElement)window.Content;
-        var dpi = VisualTreeHelper.GetDpi(window);
-        var bitmap = new RenderTargetBitmap(
-            (int)Math.Ceiling(content.ActualWidth * dpi.DpiScaleX),
-            (int)Math.Ceiling(content.ActualHeight * dpi.DpiScaleY),
-            dpi.PixelsPerInchX,
-            dpi.PixelsPerInchY,
-            PixelFormats.Pbgra32);
+        var width = (int)Math.Ceiling(content.ActualWidth);
+        var height = (int)Math.Ceiling(content.ActualHeight);
 
-        // Paint the window background first so the PNG isn't transparent.
-        var visual = new DrawingVisual();
-        using (var context = visual.RenderOpen())
+        // Always 96 DPI so the PNGs are the same size on every machine.
+        var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+
+        // Paint the window background first so the PNG isn't transparent,
+        // then the content itself on top.
+        var background = new DrawingVisual();
+        using (var context = background.RenderOpen())
         {
-            var size = new Rect(0, 0, content.ActualWidth, content.ActualHeight);
-            context.DrawRectangle(window.Background ?? Brushes.White, null, size);
-            context.DrawRectangle(new VisualBrush(content), null, size);
+            context.DrawRectangle(window.Background ?? Brushes.White, null, new Rect(0, 0, width, height));
         }
 
-        bitmap.Render(visual);
+        bitmap.Render(background);
+        bitmap.Render(content);
+
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
         using var file = File.Create(path);
         encoder.Save(file);
+    }
+
+    /// <summary>
+    /// Lays the window's content out at a fixed size. CI runners have small screens,
+    /// and Windows shrinks windows to fit them, which would crop the screenshots.
+    /// </summary>
+    private static void FixSize(Window window, double width, double height)
+    {
+        var content = (FrameworkElement)window.Content;
+        content.Width = width;
+        content.Height = height;
+        content.HorizontalAlignment = HorizontalAlignment.Left;
+        content.VerticalAlignment = VerticalAlignment.Top;
     }
 }

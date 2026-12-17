@@ -76,7 +76,7 @@
                         <DataGrid Style="{StaticResource ListGrid}" ItemsSource="{Binding Expenses}"
                                   SelectedItem="{Binding SelectedExpense}" AutomationProperties.Name="Purchases">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Item" Binding="{Binding ItemName}" Width="2*" FontWeight="SemiBold" />
+                                <DataGridTextColumn Header="Item" Binding="{Binding ItemName}" Width="2*" MinWidth="150" FontWeight="SemiBold" />
                                 <DataGridTextColumn Header="Quantity" Binding="{Binding Quantity}" Width="100" />
                                 <DataGridTextColumn Header="Total" Binding="{Binding TotalPrice, Converter={StaticResource Rupees}}" Width="120" />
                                 <DataGridTextColumn Header="Month" Binding="{Binding Month, Converter={StaticResource MonthName}}" Width="*" />
@@ -86,7 +86,7 @@
                     <TabItem Header="Students on the mess">
                         <DataGrid Style="{StaticResource ListGrid}" ItemsSource="{Binding MessStudents}" AutomationProperties.Name="Students on the mess">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*" FontWeight="SemiBold" />
+                                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*" MinWidth="150" FontWeight="SemiBold" />
                                 <DataGridTextColumn Header="Room" Binding="{Binding RoomNumber}" Width="80" />
                                 <DataGridTextColumn Header="USN" Binding="{Binding Usn}" Width="130" />
                                 <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="*" />

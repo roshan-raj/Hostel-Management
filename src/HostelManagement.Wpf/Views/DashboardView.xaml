@@ -108,7 +108,7 @@
                                         <StackPanel>
                                             <TextBlock FontWeight="SemiBold" Text="{Binding Number, StringFormat='Room {0}'}" />
                                             <TextBlock Style="{StaticResource Caption}">
-                                                <Run Text="{Binding Type, Mode=OneWay, Converter={StaticResource RoomTypeLabel}}" /><Run Text=" · " /><Run Text="{Binding MonthlyRent, Mode=OneWay, Converter={StaticResource Rupees}}" /><Run Text=" a month" />
+                                                <Run Text="{Binding Type, Mode=OneWay, Converter={StaticResource RoomTypeLabel}}" /><Run Text=" · " /><Run Text="{Binding MonthlyRent, Mode=OneWay, Converter={StaticResource Rupees}}" /><Run Text=" a bed" />
                                             </TextBlock>
                                         </StackPanel>
                                     </DockPanel>
