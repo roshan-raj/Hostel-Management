@@ -5,10 +5,16 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 static class LegacySnap
 {
+    // Control.DrawToBitmap paints child controls in the wrong order, so panels hide
+    // their contents. PrintWindow asks Windows to paint the real window instead.
+    [DllImport("user32.dll")]
+    static extern bool PrintWindow(IntPtr hwnd, IntPtr hdc, uint flags);
+
     [STAThread]
     static int Main(string[] args)
     {
@@ -30,13 +36,21 @@ static class LegacySnap
                     .GetProperty("Events", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(form, null);
                 events[loadKey] = null;
                 form.StartPosition = FormStartPosition.Manual;
-                form.Location = new Point(-3000, -3000);
+                form.Location = new Point(0, 0);
+                form.TopMost = true;
                 form.ShowInTaskbar = false;
                 form.Show();
                 Application.DoEvents();
+                System.Threading.Thread.Sleep(500);
+                Application.DoEvents();
                 using (var bitmap = new Bitmap(form.Width, form.Height))
                 {
-                    form.DrawToBitmap(bitmap, new Rectangle(0, 0, form.Width, form.Height));
+                    using (var g = Graphics.FromImage(bitmap))
+                    {
+                        var hdc = g.GetHdc();
+                        PrintWindow(form.Handle, hdc, 2); // 2 = PW_RENDERFULLCONTENT
+                        g.ReleaseHdc(hdc);
+                    }
                     bitmap.Save(Path.Combine(args[1], name + ".png"), ImageFormat.Png);
                 }
                 form.Hide();
