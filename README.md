@@ -1,19 +1,72 @@
-# Hostel-Management
-Offline Hostel Management System (DesktopApplication)
+# Hostel Management
 
-Hostel Management is an offline desktop application developed using [.NET Framework](https://www.microsoft.com/net/download/dotnet-framework-runtime) with [C#](https://docs.microsoft.com/en-us/dotnet/csharp/) as front-end language and [MS-SQL](https://www.microsoft.com/en-in/sql-server/) database. 
+A Windows desktop app for running a small hostel: rooms and beds, students, and the
+monthly mess (food) budget. Everything stays on your own PC in a single database file.
 
-### Import Database:
-- Open [Database](https://github.com/roshan139154/Hostel-Management/tree/master/Database) folder.
-- Locate `HostelManagement.mdf` & `HostelManagement.ldf` in location ``C:......\MSSQL12.SQLEXPRESS\MSSQL\DATA``
-- Open [SQL Management Studio Express](https://www.microsoft.com/en-in/download/details.aspx?id=8961) and log in to the server to which you want to attach the database. 
-- In the 'Object Explorer' window, right-click on the 'Databases' folder and select 'Attach...' 
-- Now inside 'Attach Databases' window, click 'Add...'
-- Navigate to your `HostelManagement.mdf` file and then click 'OK'. 
-- Click 'OK' once more to finish attaching the database and you are done. The database should be available for use.
-- Open [App.config](https://github.com/roshan139154/Hostel-Management/blob/master/HostelManagement/App.config) file and edit _connectionString_ value as per your server configuration.
- 
-### Screenshots:
+Originally written in 2018 with WinForms and SQL Server. Rebuilt in 2026 on
+**.NET 10 + WPF** with the modern Windows 11 (Fluent) look, safer data handling and
+tests. The 2018 code is kept in [`legacy/`](legacy).
 
-> - Login Window
-<img src="https://user-images.githubusercontent.com/31264823/44759116-c4f8a700-ab55-11e8-8163-623039dfcc0f.png" margin-left="25%" width="600" height="450" alt="Login Window Snap"/>
+## Features
+
+- **Dashboard:** total rooms, free beds, occupancy, students on the mess plan and
+  this month's mess spending at a glance.
+- **Rooms:** add and edit rooms (AC / non-AC, beds, monthly rent), see free beds,
+  filter to rooms with space. A room with students in it can't be deleted by accident.
+- **Students:** add students to a room with a free bed, move them between rooms,
+  search by name, USN or room, and mark who takes mess food.
+- **Mess:** record food purchases by month, see the month's total, search items.
+- **Sign-in:** the first start asks you to create your account. Passwords are
+  stored as salted PBKDF2 hashes, never as text.
+- Follows Windows **light and dark mode** and your accent colour.
+
+## Screenshots
+
+The CI build renders every screen with sample data on each pull request. Open the
+latest run under **Actions → CI**, then download the `screenshots` artifact.
+
+## Run it
+
+You need Windows 10 or 11 and the
+[.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+
+```powershell
+git clone https://github.com/roshan-raj/Hostel-Management.git
+cd Hostel-Management
+dotnet run --project src/HostelManagement.Wpf -- --demo
+```
+
+`--demo` opens a throwaway copy filled with sample data. Sign in as **warden** with
+password **demo-password**. Leave `--demo` off to use your real database, which
+is created at `%LOCALAPPDATA%\HostelManagement\hostel.db` on first start.
+
+Each CI run also publishes a ready-built app (`HostelManagement-win-x64` artifact).
+To use it, install the
+[.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) and
+run `HostelManagement.exe`.
+
+## Project layout
+
+| Folder | What's in it |
+| --- | --- |
+| `src/HostelManagement.Core` | Database, business rules and password hashing. No UI, so a Mac app can reuse it. |
+| `src/HostelManagement.Wpf` | The Windows app: screens, view models and styles. |
+| `tests/HostelManagement.Core.Tests` | Tests for every business rule. |
+| `legacy/` | The original 2018 WinForms app, for reference. |
+| `docs/` | Architecture, development notes, code review and the Mac plan. |
+
+## Docs
+
+- [Architecture](docs/architecture.md): how the pieces fit together.
+- [Development](docs/development.md): build, test, command-line options, database migrations.
+- [Code review](docs/code-review.md): bugs found in the 2018 version and how each is fixed.
+- [Mac app plan](docs/mac-app-plan.md): how to add a macOS version that shares the core.
+
+## Tech
+
+.NET 10 · WPF with the Fluent theme · CommunityToolkit.Mvvm · EF Core 10 on SQLite ·
+xUnit v3 · GitHub Actions
+
+## License
+
+See [LICENSE](LICENSE).
