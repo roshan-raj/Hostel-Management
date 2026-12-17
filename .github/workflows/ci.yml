@@ -1,10 +1,13 @@
 # Builds the solution and runs the tests on every push and pull request.
 #
-# - "core" runs on Linux: the shared HostelManagement.Core library and its tests
-#   are plain .NET, so they don't need Windows.
+# - "core" runs on Linux: the shared Core and Presentation libraries and their tests
+#   are plain .NET, so they don't need Windows or a Mac.
 # - "windows" builds the WPF app, publishes a ready-to-run win-x64 build and takes
 #   screenshots of every screen with the app's --snapshots switch. Both are uploaded
 #   as artifacts on the workflow run.
+# - "mac" builds the Avalonia Mac app, packages "Hostel Management.app" for Apple
+#   silicon in a .dmg, checks that the app in the .dmg really starts by taking its
+#   screenshots, and uploads both the .dmg and the screenshots.
 name: CI
 
 on:
@@ -30,9 +33,11 @@ jobs:
         with:
           global-json-file: global.json
       - name: Build
-        run: dotnet build src/HostelManagement.Core/HostelManagement.Core.csproj -c Release
-      - name: Test
+        run: dotnet build src/HostelManagement.Presentation/HostelManagement.Presentation.csproj -c Release
+      - name: Test Core
         run: dotnet test --project tests/HostelManagement.Core.Tests/HostelManagement.Core.Tests.csproj -c Release
+      - name: Test view models
+        run: dotnet test --project tests/HostelManagement.Presentation.Tests/HostelManagement.Presentation.Tests.csproj -c Release
 
   windows:
     name: WPF app (Windows)
@@ -73,3 +78,40 @@ jobs:
           path: snapshots
           if-no-files-found: ignore
 
+  mac:
+    name: Mac app (macOS)
+    runs-on: macos-latest
+    env:
+      AVALONIA_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build src/HostelManagement.Mac/HostelManagement.Mac.csproj -c Release
+      - name: Package Hostel Management.app (Apple silicon)
+        run: scripts/package-mac.sh 2.0.0-ci artifacts
+      - name: Take screenshots with the app from the .dmg
+        # Unlike Windows, this runs headless, so it's reliable enough to fail the build:
+        # a broken image or bundle (missing native library, bad signature) shows up here.
+        env:
+          SHOTS: ${{ github.workspace }}/snapshots-mac
+        run: |
+          mnt="$(mktemp -d)"
+          hdiutil attach artifacts/HostelManagement-mac-arm64.dmg -nobrowse -readonly -mountpoint "$mnt"
+          "$mnt/Hostel Management.app/Contents/MacOS/HostelManagement" --snapshots "$SHOTS"
+          hdiutil detach "$mnt"
+          ls -l "$SHOTS"
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: HostelManagement-mac-arm64
+          path: artifacts/HostelManagement-mac-arm64.dmg
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-mac
+          path: snapshots-mac
+          if-no-files-found: ignore

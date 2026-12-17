@@ -1,0 +1,12 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="HostelManagement.Mac.Views.MessageWindow"
+        Width="460" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterScreen">
+    <!-- A plain message with an OK button, for start-up errors. -->
+    <StackPanel Margin="24">
+        <TextBlock x:Name="MessageText" TextWrapping="Wrap" Margin="0,0,0,24" />
+        <Button Content="OK" Classes="accent" IsDefault="True" Padding="20,7"
+                HorizontalAlignment="Right" Click="OnOk" />
+    </StackPanel>
+</Window>

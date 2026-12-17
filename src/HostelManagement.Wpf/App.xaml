@@ -23,6 +23,7 @@
             <conv:MonthNameConverter x:Key="MonthName" />
             <conv:RupeesConverter x:Key="Rupees" />
             <conv:PercentConverter x:Key="Percent" />
+            <conv:PageGlyphConverter x:Key="PageGlyph" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

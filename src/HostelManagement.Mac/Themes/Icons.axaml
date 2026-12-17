@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+      Line icons drawn on a 24×24 grid and shown with the "icon" Path style. The
+      Windows app uses the Segoe Fluent Icons font, which isn't on a Mac.
+    -->
+    <StreamGeometry x:Key="IconDashboard">M3,3 H10 V10 H3 Z M14,3 H21 V10 H14 Z M3,14 H10 V21 H3 Z M14,14 H21 V21 H14 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconRooms">M4,21 V4 A1,1 0 0 1 5,3 H15 A1,1 0 0 1 16,4 V21 M2,21 H22 M16,9 H20 V21 M12,12 V13 M8,7 H12 M8,11 H9</StreamGeometry>
+    <StreamGeometry x:Key="IconStudents">M5,8 A4,4 0 1 0 13,8 A4,4 0 1 0 5,8 M2,21 C2,17.5 5,15 9,15 C13,15 16,17.5 16,21 M15.5,4.3 A4,4 0 0 1 15.5,11.7 M18,15.4 C20.4,16.2 22,18.3 22,21</StreamGeometry>
+    <StreamGeometry x:Key="IconMess">M3,11 H21 A9,9 0 0 1 3,11 Z M8,3 C7,4.5 9,5.5 8,7 M12,3 C11,4.5 13,5.5 12,7 M16,3 C15,4.5 17,5.5 16,7</StreamGeometry>
+    <StreamGeometry x:Key="IconAdd">M12,5 V19 M5,12 H19</StreamGeometry>
+    <StreamGeometry x:Key="IconClose">M6,6 L18,18 M18,6 L6,18</StreamGeometry>
+    <StreamGeometry x:Key="IconSignOut">M14,4 H19 A1,1 0 0 1 20,5 V19 A1,1 0 0 1 19,20 H14 M10,8 L6,12 L10,16 M6,12 H15</StreamGeometry>
+    <StreamGeometry x:Key="IconSearch">M4,11 A7,7 0 1 0 18,11 A7,7 0 1 0 4,11 M16,16 L21,21</StreamGeometry>
+    <StreamGeometry x:Key="IconPersonAdd">M4,8 A4,4 0 1 0 12,8 A4,4 0 1 0 4,8 M1,21 C1,17.5 4,15 8,15 C10.5,15 12.5,16 13.6,17.5 M19,13 V21 M15,17 H23</StreamGeometry>
+</ResourceDictionary>

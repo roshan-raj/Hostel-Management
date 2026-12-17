@@ -1,9 +1,12 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/HostelManagement.Core/HostelManagement.Core.csproj" />
+    <Project Path="src/HostelManagement.Mac/HostelManagement.Mac.csproj" />
+    <Project Path="src/HostelManagement.Presentation/HostelManagement.Presentation.csproj" />
     <Project Path="src/HostelManagement.Wpf/HostelManagement.Wpf.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/HostelManagement.Core.Tests/HostelManagement.Core.Tests.csproj" />
+    <Project Path="tests/HostelManagement.Presentation.Tests/HostelManagement.Presentation.Tests.csproj" />
   </Folder>
 </Solution>

@@ -2,9 +2,9 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HostelManagement.Core.Services;
-using HostelManagement.Wpf.Services;
+using HostelManagement.Presentation.Services;
 
-namespace HostelManagement.Wpf.ViewModels;
+namespace HostelManagement.Presentation.ViewModels;
 
 /// <summary>Students page: who lives where, check-in, moving rooms and check-out.</summary>
 public sealed partial class StudentsViewModel(StudentService students, RoomService rooms, IDialogService dialogs) : PageViewModel
@@ -13,7 +13,7 @@ public sealed partial class StudentsViewModel(StudentService students, RoomServi
 
     public override string Title => "Students";
 
-    public override string Glyph => "\uE716";
+    public override PageIcon Icon => PageIcon.Students;
 
     public ObservableCollection<StudentSummary> Students { get; } = [];
 
@@ -173,7 +173,7 @@ public sealed partial class StudentsViewModel(StudentService students, RoomServi
     private async Task CheckOutAsync()
     {
         if (EditingId is not int id ||
-            !dialogs.Confirm("Check out student", $"Remove {Name} from the hostel? Their bed becomes free.", "Remove the student"))
+            !await dialogs.ConfirmAsync("Check out student", $"Remove {Name} from the hostel? Their bed becomes free.", "Remove the student"))
         {
             return;
         }

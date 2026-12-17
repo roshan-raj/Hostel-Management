@@ -1,15 +1,21 @@
-# Publishes a Windows release, started either of two ways:
+# Publishes a release for Windows and Mac, started either of two ways:
 #
-#   - Pushing a version tag such as v2.0.0.
+#   - Pushing a version tag such as v2.1.0.
 #   - Pressing "Run workflow" on the Actions tab (works from a phone too), on master,
 #     with the version to release. The workflow creates the tag on that commit itself.
 #
-# Builds a self-contained, single-file HostelManagement.exe for 64-bit Windows (no
-# .NET install needed), zips it and attaches the zip to a GitHub Release for the tag.
+# The release gets two downloads:
+#
+#   - HostelManagement-win-x64.zip: a self-contained, single-file HostelManagement.exe
+#     for 64-bit Windows (no .NET install needed).
+#   - HostelManagement-mac-arm64.dmg: "Hostel Management.app" for Apple silicon Macs
+#     (M1 and later). Intel Macs aren't supported.
+#
 # A version with a suffix, such as v2.1.0-beta.1, is marked as a pre-release.
 #
-# The exe isn't code-signed, so Windows SmartScreen warns on first run
-# ("More info" → "Run anyway").
+# Nothing is signed with a paid certificate, so Windows SmartScreen warns on first run
+# ("More info" → "Run anyway") and macOS blocks the first launch until you allow it
+# (see "Mac app" in the README).
 name: Release
 
 on:
@@ -20,7 +26,7 @@ on:
       version:
         description: "Version to release, as a tag (for example v2.0.0)"
         required: true
-        default: "v2.0.0"
+        default: "v2.1.0"
         type: string
 
 permissions:
@@ -31,15 +37,14 @@ env:
   DOTNET_NOLOGO: "1"
 
 jobs:
-  windows:
-    name: Build and publish win-x64
-    runs-on: windows-latest
+  version:
+    name: Check the version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: global.json
-
       # Settles the tag name and version, and stops early on anything that would
       # produce a bad release: a malformed version, a manual run off master, or a
       # tag that already has a release.
@@ -69,13 +74,23 @@ jobs:
           "version=$($tag.TrimStart('v'))" >> $env:GITHUB_OUTPUT
           "prerelease=$($tag.Contains('-'))" >> $env:GITHUB_OUTPUT
 
+  windows:
+    name: Build win-x64
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
       - name: Test
         run: dotnet test --solution HostelManagement.slnx -c Release
 
       - name: Publish single-file exe
         shell: pwsh
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
           dotnet publish src/HostelManagement.Wpf/HostelManagement.Wpf.csproj `
             -c Release -r win-x64 --self-contained true `
@@ -97,25 +112,76 @@ jobs:
           name: HostelManagement-win-x64
           path: HostelManagement-win-x64.zip
 
+  mac:
+    name: Build the Mac app
+    needs: version
+    runs-on: macos-latest
+    env:
+      AVALONIA_TELEMETRY_OPTOUT: "1"
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Package for Apple silicon
+        run: scripts/package-mac.sh "$VERSION" artifacts
+
+      - name: Check the app in the .dmg starts
+        env:
+          SHOTS: ${{ runner.temp }}/check
+        run: |
+          mnt="$(mktemp -d)"
+          hdiutil attach artifacts/HostelManagement-mac-arm64.dmg -nobrowse -readonly -mountpoint "$mnt"
+          "$mnt/Hostel Management.app/Contents/MacOS/HostelManagement" --snapshots "$SHOTS"
+          hdiutil detach "$mnt"
+          ls -l "$SHOTS"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: HostelManagement-mac
+          path: artifacts/*.dmg
+
+  release:
+    name: Create the GitHub release
+    needs: [version, windows, mac]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the builds
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
       # On a manual run the tag doesn't exist yet: --target makes `gh` create it on
       # the commit this run built. A tag made with GITHUB_TOKEN doesn't start this
       # workflow again, so there's no second run.
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
-          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+          TAG: ${{ needs.version.outputs.tag }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
         shell: pwsh
         run: |
           $notes = @"
-          Download **HostelManagement-win-x64.zip**, unzip it and run ``HostelManagement.exe``. Nothing else needs installing.
+          **Windows:** download **HostelManagement-win-x64.zip**, unzip it and run ``HostelManagement.exe``. Nothing else needs installing.
 
           - Windows 10 or 11, 64-bit.
-          - The exe isn't code-signed yet, so Windows SmartScreen may warn on first run: choose **More info**, then **Run anyway**.
+          - The exe isn't code-signed, so Windows SmartScreen may warn on first run: choose **More info**, then **Run anyway**.
           - Your data is kept in ``%LOCALAPPDATA%\HostelManagement\hostel.db``.
-          - To try it with sample data, run ``HostelManagement.exe --demo`` and sign in as ``warden`` / ``demo-password``.
+
+          **Mac:** download **HostelManagement-mac-arm64.dmg**. It's for Apple silicon Macs (M1 or later); Intel Macs aren't supported. Open it and drag **Hostel Management** onto the **Applications** folder beside it.
+
+          - The app isn't signed with an Apple Developer ID, so macOS blocks the first launch. Open it once, then go to **System Settings → Privacy & Security** and choose **Open Anyway**. On macOS 14 or older you can instead Control-click the app and choose **Open**.
+          - Your data is kept in ``~/Library/Application Support/HostelManagement/hostel.db``.
+
+          To try either app with sample data, start it with ``--demo`` and sign in as ``warden`` / ``demo-password``.
           "@
           $flags = @('--target', $env:GITHUB_SHA)
           if ($env:PRERELEASE -eq 'True') { $flags += '--prerelease' }
-          gh release create $env:TAG HostelManagement-win-x64.zip `
+          $files = (Get-ChildItem dist -File | Where-Object Extension -in '.zip', '.dmg').FullName
+          if ($files.Count -ne 2) { throw "Expected the Windows zip and the Mac dmg, found: $files" }
+          gh release create $env:TAG @files --repo $env:GITHUB_REPOSITORY `
             --title "Hostel Management $env:TAG" --notes $notes @flags

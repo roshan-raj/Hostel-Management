@@ -3,16 +3,16 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HostelManagement.Core.Domain;
 using HostelManagement.Core.Services;
-using HostelManagement.Wpf.Services;
+using HostelManagement.Presentation.Services;
 
-namespace HostelManagement.Wpf.ViewModels;
+namespace HostelManagement.Presentation.ViewModels;
 
 /// <summary>Rooms page: searchable list on the left, add/edit panel on the right.</summary>
 public sealed partial class RoomsViewModel(RoomService rooms, IDialogService dialogs) : PageViewModel
 {
     public override string Title => "Rooms";
 
-    public override string Glyph => "\uE825";
+    public override PageIcon Icon => PageIcon.Rooms;
 
     public ObservableCollection<RoomSummary> Rooms { get; } = [];
 
@@ -161,7 +161,7 @@ public sealed partial class RoomsViewModel(RoomService rooms, IDialogService dia
     private async Task DeleteAsync()
     {
         if (EditingId is not int id ||
-            !dialogs.Confirm("Delete room", $"Delete room {RoomNumber}? This can't be undone.", "Delete the room"))
+            !await dialogs.ConfirmAsync("Delete room", $"Delete room {RoomNumber}? This can't be undone.", "Delete the room"))
         {
             return;
         }

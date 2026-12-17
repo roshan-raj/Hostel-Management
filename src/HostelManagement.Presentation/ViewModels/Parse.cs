@@ -1,7 +1,7 @@
 using System.Globalization;
 using HostelManagement.Core.Services;
 
-namespace HostelManagement.Wpf.ViewModels;
+namespace HostelManagement.Presentation.ViewModels;
 
 /// <summary>
 /// Turns text-box input into numbers with friendly errors. The 2018 forms used

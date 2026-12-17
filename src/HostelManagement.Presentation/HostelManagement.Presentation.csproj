@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    View models and start-up wiring shared by the Windows (WPF) and Mac (Avalonia)
+    apps. No UI framework is referenced here: anything that needs a window, such as
+    a confirmation dialog, sits behind an interface that each app implements.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>HostelManagement.Presentation</RootNamespace>
+    <!-- CA1822: view-model properties stay instance members so XAML can bind to them. -->
+    <NoWarn>$(NoWarn);CA1822</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HostelManagement.Core\HostelManagement.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="HostelManagement.Presentation.Tests" />
+  </ItemGroup>
+
+</Project>

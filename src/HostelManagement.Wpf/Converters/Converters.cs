@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 using HostelManagement.Core.Domain;
-using HostelManagement.Wpf.ViewModels;
+using HostelManagement.Presentation.ViewModels;
 
 namespace HostelManagement.Wpf.Converters;
 
@@ -80,4 +80,20 @@ public sealed class InverseBoolConverter : IValueConverter
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is not true;
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => value is not true;
+}
+
+/// <summary>PageIcon → glyph in the Segoe Fluent Icons font, for the left-hand menu.</summary>
+public sealed class PageGlyphConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
+    {
+        PageIcon.Dashboard => "\uE80F",
+        PageIcon.Rooms => "\uE825",
+        PageIcon.Students => "\uE716",
+        PageIcon.Mess => "\uE719",
+        _ => "",
+    };
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
 }

@@ -2,7 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HostelManagement.Core.Services;
 
-namespace HostelManagement.Wpf.ViewModels;
+namespace HostelManagement.Presentation.ViewModels;
 
 /// <summary>The main window: left-hand menu, the open page, and the signed-in user.</summary>
 public sealed partial class MainViewModel : ObservableObject

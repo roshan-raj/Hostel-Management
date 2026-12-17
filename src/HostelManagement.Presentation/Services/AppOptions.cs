@@ -1,7 +1,7 @@
 using System.IO;
 using HostelManagement.Core.Data;
 
-namespace HostelManagement.Wpf.Services;
+namespace HostelManagement.Presentation.Services;
 
 /// <summary>Command-line switches. See "Running" in the README.</summary>
 /// <param name="DatabasePath">SQLite file to open.</param>

@@ -1,7 +1,7 @@
 using System.Globalization;
 using HostelManagement.Core.Domain;
 
-namespace HostelManagement.Wpf.ViewModels;
+namespace HostelManagement.Presentation.ViewModels;
 
 /// <summary>Display text for values used in several screens.</summary>
 public static class Labels

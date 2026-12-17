@@ -1,95 +1,98 @@
-# Plan: a Mac version of Hostel Management
+# The Mac app
 
-The Windows app is WPF, and WPF only runs on Windows. This page is the plan for
-adding a Mac app later without writing the hostel logic twice.
+The Windows app is WPF, and WPF only runs on Windows. The Mac app is a second front
+end, built with [Avalonia](https://avaloniaui.net/), that shares everything except
+the screens. This page explains how it was done, how it's packaged, and what's left.
 
-## What can already be shared
+## Why Avalonia
 
-Everything that isn't a screen lives in **`src/HostelManagement.Core`**, a plain
-.NET 10 class library with no Windows dependency:
+Three options were weighed before starting:
 
-| Part | What it does |
+| Option | Shares the C# code? | Fit for this app |
+| --- | --- | --- |
+| **Avalonia** (chosen) | Core and view models | XAML very like WPF; good desktop controls (data grids, keyboard editing); follows Mac dark mode. Draws its own controls rather than using AppKit ones. |
+| .NET MAUI with Mac Catalyst | Core only | Feels like an iPad app on a Mac; weaker desktop controls; every screen rewritten in a different XAML. |
+| Native SwiftUI | Nothing | Most Mac-like, but every rule written twice in Swift and kept in step forever. |
+
+Avalonia also runs on Windows and Linux, so one day the WPF app could be dropped and
+a single UI kept for both.
+
+## What's shared
+
+```
+HostelManagement.Core          data, rules, password hashing        (both apps)
+HostelManagement.Presentation  view models, start-up wiring          (both apps)
+HostelManagement.Wpf           WPF screens, Windows dialogs          (Windows)
+HostelManagement.Mac           Avalonia screens, Mac dialogs         (Mac)
+```
+
+The view models moved out of the WPF project into `HostelManagement.Presentation`,
+which references no UI framework. The few places that need a window sit behind
+small seams that each app fills in:
+
+- **`IDialogService.ConfirmAsync`:** the "Delete room 101?" question. It's async
+  because Avalonia, unlike WPF, has no blocking message box.
+- **`PageViewModel.Icon`:** a `PageIcon` value. Windows draws it as a Segoe Fluent
+  Icons glyph; the Mac draws a vector line icon (`Themes/Icons.axaml`).
+- **`AppServices.BuildAsync`:** opens the database and registers the shared
+  services; each app adds its own dialog and window helpers.
+
+So a rule or a screen behaviour fixed once is fixed on both platforms. The view
+models have their own tests in `tests/HostelManagement.Presentation.Tests`.
+
+## The Mac project
+
+`src/HostelManagement.Mac` mirrors the WPF project:
+
+| Path | What it is |
 | --- | --- |
-| `Domain/` | Room, Student, MessExpense and AppUser entities |
-| `Data/` | EF Core + SQLite database, migrations, demo data |
-| `Services/` | Every business rule (free beds, unique USN, room moves, mess totals, sign-in) |
-| `Security/` | PBKDF2 password hashing |
+| `Views/` | Sign-in, main window, dashboard, rooms, students, mess, confirm and message windows. Layout and spacing are copied from the WPF views so the two apps look like siblings. |
+| `Themes/Colors.axaml` | Card, sidebar, text and banner colours for light and dark mode, plus the accent colour. |
+| `Themes/Styles.axaml` | Cards, headings, banners, list grids and the menu, on top of Avalonia's Fluent theme. |
+| `Themes/Icons.axaml` | Line icons as vector paths (no icon font needed on the Mac). |
+| `Services/` | Dialogs, switching between sign-in and main window, and the screenshot runner. |
+| `Converters.cs` | Rupees, percentages, room types, month names and page icons for XAML. |
 
-The 44 tests in `tests/HostelManagement.Core.Tests` already run on Linux in CI, so
-the same library is known to work off Windows. The database is a single SQLite
-file, which reads the same on Windows and macOS.
+The data lives in `~/Library/Application Support/HostelManagement/hostel.db`
+(`HostelDatabase.DefaultPath` uses `LocalApplicationData`, which .NET maps there on
+macOS), and the command-line switches (`--demo`, `--database`, `--snapshots`) are the
+same as on Windows.
 
-What's Windows-only is `src/HostelManagement.Wpf`: the XAML views, styles and the
-small `WindowNavigator` / `DialogService` / `SnapshotRunner` helpers. The view
-models in that project use CommunityToolkit.Mvvm and don't touch WPF types much,
-so most of them can move too (see step 2 below).
+### Screenshots without a Mac
 
-## The three options
+`--snapshots <folder>` runs the app on Avalonia's headless platform with real Skia
+drawing, so it renders every screen to PNG without opening a window. That works on
+Linux and on CI runners, which is how the screens were checked before anyone opened
+the app on a Mac. The Inter font is bundled, so text looks the same everywhere.
 
-### 1. Avalonia UI (recommended)
+## Packaging
 
-[Avalonia](https://avaloniaui.net/) is a cross-platform UI framework with XAML
-that looks and works very like WPF. It runs on Windows, macOS and Linux.
+`scripts/package-mac.sh <version>` runs on a Mac (CI uses a macOS runner):
 
-- **Reuse:** all of `HostelManagement.Core`, and nearly all view models as they are.
-- **Work:** rewrite the five screens in Avalonia XAML. Bindings, styles and data
-  templates translate closely; the WPF Fluent brushes map to Avalonia's Fluent theme.
-- **Feels like a Mac app?** Good, not perfect. It draws its own controls rather
-  than using AppKit ones, but supports the macOS menu bar, dark mode and
-  full-screen.
-- **Bonus:** the same Avalonia app also runs on Windows, so later you could drop
-  WPF and keep one UI project for both.
+1. Publishes a self-contained build, so nothing else needs installing.
+2. Wraps it as `Hostel Management.app` with an `Info.plist` and an `.icns` icon made
+   from `Assets/app.png`.
+3. Signs it **ad-hoc** (`codesign --sign -`). Apple silicon refuses to run code with
+   no signature at all; ad-hoc is free and needs no account.
+4. Puts it in a `.dmg` disk image with a shortcut to Applications, so installing is
+   one drag. CI then opens the image and starts the app from it, as a check.
 
-### 2. .NET MAUI with Mac Catalyst
+It builds for Apple silicon (`osx-arm64`) only; Intel Macs aren't supported. The
+release workflow attaches the `.dmg` next to the Windows zip.
 
-MAUI is Microsoft's cross-platform UI. On the Mac it runs as an iPad-style app
-through Mac Catalyst.
+### No Apple Developer account
 
-- **Reuse:** all of `HostelManagement.Core`.
-- **Work:** rewrite every screen in MAUI XAML, which differs more from WPF than
-  Avalonia does (different controls and layout).
-- **Downsides:** Mac Catalyst apps feel like iPad apps on a Mac, desktop
-  features (data grids, keyboard-heavy editing, multiple windows) are weaker, and
-  MAUI's focus is phones. For a data-entry desktop app like this it's the weakest fit.
+The app is for friends, so it isn't signed with a Developer ID or notarized, which
+would need the paid Apple Developer membership. The cost of skipping it is one extra
+step on the first launch: macOS says it can't check the app, and you allow it once in
+**System Settings → Privacy & Security → Open Anyway** (macOS 15 and later), or by
+Control-click → **Open** (macOS 14 and earlier). The README walks through it. If the
+app is ever shared more widely, signing and notarizing can be added to the script
+without changing the app.
 
-### 3. Native SwiftUI
+## What's left
 
-A separate Mac app written in Swift.
-
-- **Reuse:** none of the C# code. The rules in `Services/` would have to be
-  rewritten in Swift (or the core turned into a local web API that the Swift app
-  calls, which adds a server to run and secure).
-- **Upside:** the most Mac-like result.
-- **Downside:** two codebases to keep in step forever, and every bug fix twice.
-
-## Recommendation
-
-Go with **Avalonia**. It keeps the C# core and tests shared, needs only the screens
-rewritten, and leaves the door open to one UI for both platforms.
-
-## Steps when we start
-
-1. **Add `src/HostelManagement.Mac`** as an Avalonia app targeting `net10.0`,
-   referencing `HostelManagement.Core`. Add it to `HostelManagement.slnx`.
-2. **Move the view models into a shared project**, for example
-   `src/HostelManagement.Presentation` (net10.0, CommunityToolkit.Mvvm only), and
-   put small interfaces in front of the platform bits they use today:
-   `IDialogService` (already an interface), navigation and the dispatcher. WPF and
-   Avalonia each provide their own implementation.
-3. **Port the screens** one at a time: sign-in, dashboard, rooms, students, mess.
-   Copy the layout and spacing from the WPF views so the two apps look like siblings.
-4. **Database location:** `HostelDatabase.DefaultPath` already uses
-   `Environment.SpecialFolder.LocalApplicationData`, which on macOS resolves to
-   `~/Library/Application Support`, so no change is needed.
-5. **CI:** add a `macos-latest` job that builds the Mac app and publishes
-   `osx-arm64` and `osx-x64` builds.
-6. **Packaging:** wrap the build as a `.app` bundle in a `.dmg`. To open without
-   Gatekeeper warnings it has to be signed and notarized, which needs an Apple
-   Developer account (a paid yearly membership). Without one, the app still runs
-   after right-click → Open. That choice is yours when we get there.
-
-## What you'll need
-
-- A Mac (Apple silicon or Intel) to test on. Building can happen in CI.
-- The .NET 10 SDK on that Mac.
-- Optionally the Apple Developer membership for signing (step 6).
+- **Try it on a real Mac.** CI builds the bundle and starts it headless, but only a
+  person can check that windows, keyboard, scrolling and the menu bar feel right.
+- **Mac touches:** a proper app menu (About, Quit, Edit with copy and paste), ⌘
+  shortcuts such as ⌘N for "Add", and a background picture for the `.dmg` window.
