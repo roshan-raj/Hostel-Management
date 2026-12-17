@@ -54,8 +54,7 @@ internal sealed class SnapshotRunner(IServiceProvider services)
             ?? throw new InvalidOperationException("Demo account missing.");
         var main = services.GetRequiredService<MainViewModel>();
         main.SignedIn(user);
-        // A borderless window isn't shrunk to fit the screen, so the whole
-        // 1280 x 800 layout gets drawn even on a small CI display.
+        // Borderless so the window's frame doesn't eat into the screenshot area.
         var window = new MainWindow
         {
             DataContext = main,
@@ -64,8 +63,8 @@ internal sealed class SnapshotRunner(IServiceProvider services)
             WindowStartupLocation = WindowStartupLocation.Manual,
             Left = 0,
             Top = 0,
-            Width = 1280,
-            Height = 800,
+            MinWidth = 0,
+            MinHeight = 0,
             ShowInTaskbar = false,
         };
         window.Show();
@@ -107,22 +106,30 @@ internal sealed class SnapshotRunner(IServiceProvider services)
     private static void Save(Window window, string path)
     {
         var content = (FrameworkElement)window.Content;
+
+        // ActualWidth/Height are before any LayoutTransform, i.e. the full design size.
         var width = (int)Math.Ceiling(content.ActualWidth);
         var height = (int)Math.Ceiling(content.ActualHeight);
+        var area = new Rect(0, 0, width, height);
 
-        // Always 96 DPI so the PNGs are the same size on every machine.
-        var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
-
-        // Paint the window background first so the PNG isn't transparent,
-        // then the content itself on top.
-        var background = new DrawingVisual();
-        using (var context = background.RenderOpen())
+        // Paint the window background first so the PNG isn't transparent, then the
+        // content through a brush pinned to exactly the content's own area. Always
+        // 96 DPI so the PNGs are the same size on every machine.
+        var visual = new DrawingVisual();
+        using (var context = visual.RenderOpen())
         {
-            context.DrawRectangle(window.Background ?? Brushes.White, null, new Rect(0, 0, width, height));
+            context.DrawRectangle(window.Background ?? Brushes.White, null, area);
+            var brush = new VisualBrush(content)
+            {
+                Stretch = Stretch.Fill,
+                ViewboxUnits = BrushMappingMode.Absolute,
+                Viewbox = area,
+            };
+            context.DrawRectangle(brush, null, area);
         }
 
-        bitmap.Render(background);
-        bitmap.Render(content);
+        var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(visual);
 
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
@@ -131,15 +138,18 @@ internal sealed class SnapshotRunner(IServiceProvider services)
     }
 
     /// <summary>
-    /// Lays the window's content out at a fixed size. CI runners have small screens,
-    /// and Windows shrinks windows to fit them, which would crop the screenshots.
+    /// Lays the window's content out at a fixed design size, shown at 75% so the window
+    /// fits on the small screens of CI runners. Windows shrinks a window that is larger
+    /// than the screen, and WPF would then clip the content.
     /// </summary>
     private static void FixSize(Window window, double width, double height)
     {
+        const double scale = 0.75;
         var content = (FrameworkElement)window.Content;
         content.Width = width;
         content.Height = height;
-        content.HorizontalAlignment = HorizontalAlignment.Left;
-        content.VerticalAlignment = VerticalAlignment.Top;
+        content.LayoutTransform = new ScaleTransform(scale, scale);
+        window.Width = width * scale;
+        window.Height = height * scale;
     }
 }
