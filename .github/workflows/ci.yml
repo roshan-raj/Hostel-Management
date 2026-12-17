@@ -87,7 +87,7 @@ jobs:
         shell: pwsh
         run: |
           $csc = "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe"
-          & $csc /nologo /target:winexe /out:legacy-out/snap.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll .github/legacy-snap.cs
+          & $csc /nologo /target:winexe /out:legacy-out/snap.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll "$PWD\.github\legacy-snap.cs"
           Copy-Item legacy-out/HostelManagement.exe.config legacy-out/snap.exe.config
           $p = Start-Process legacy-out/snap.exe -ArgumentList "$PWD/legacy-out/HostelManagement.exe", "$PWD/legacy-shots" -PassThru -Wait -RedirectStandardError err.txt
           Get-Content err.txt
