@@ -1,0 +1,84 @@
+# Publishes a Windows release when a version tag such as v2.0.0 is pushed.
+#
+# Builds a self-contained, single-file HostelManagement.exe for 64-bit Windows (no
+# .NET install needed), zips it and attaches the zip to a GitHub Release for the tag.
+# Running it by hand (workflow_dispatch) builds the zip as an artifact only.
+#
+# The exe isn't code-signed, so Windows SmartScreen warns on first run
+# ("More info" → "Run anyway").
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  windows:
+    name: Build and publish win-x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Work out the version
+        id: version
+        shell: pwsh
+        run: |
+          # v2.0.0 -> 2.0.0; a manual run uses the version in Directory.Build.props.
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '' }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Test
+        run: dotnet test --solution HostelManagement.slnx -c Release
+
+      - name: Publish single-file exe
+        shell: pwsh
+        run: |
+          $props = @()
+          if ('${{ steps.version.outputs.version }}') { $props += '-p:Version=${{ steps.version.outputs.version }}' }
+          dotnet publish src/HostelManagement.Wpf/HostelManagement.Wpf.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=none `
+            @props -o publish
+
+      - name: Zip
+        shell: pwsh
+        run: |
+          Copy-Item README.md, LICENSE publish/
+          Compress-Archive -Path publish/* -DestinationPath HostelManagement-win-x64.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HostelManagement-win-x64
+          path: HostelManagement-win-x64.zip
+
+      - name: Create GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $notes = @"
+          Download **HostelManagement-win-x64.zip**, unzip it and run ``HostelManagement.exe``. Nothing else needs installing.
+
+          - Windows 10 or 11, 64-bit.
+          - The exe isn't code-signed yet, so Windows SmartScreen may warn on first run: choose **More info**, then **Run anyway**.
+          - Your data is kept in ``%LOCALAPPDATA%\HostelManagement\hostel.db``.
+          - To try it with sample data, run ``HostelManagement.exe --demo`` and sign in as ``warden`` / ``demo-password``.
+          "@
+          gh release create $env:GITHUB_REF_NAME HostelManagement-win-x64.zip `
+            --title "Hostel Management $env:GITHUB_REF_NAME" --notes $notes

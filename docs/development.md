@@ -50,3 +50,16 @@ The app applies new migrations on its next start.
 - **Linux:** builds the core and runs the tests.
 - **Windows:** builds everything, runs the tests, publishes a win-x64 build and
   takes screenshots. Both are attached to the workflow run as artifacts.
+
+## Releases
+
+`.github/workflows/release.yml` runs when a version tag is pushed:
+
+```powershell
+git tag v2.0.0
+git push origin v2.0.0
+```
+
+It runs the tests, publishes a self-contained single-file `HostelManagement.exe`
+for win-x64, zips it with the README and licence, and attaches the zip to a GitHub
+Release named after the tag. The exe is unsigned for now.

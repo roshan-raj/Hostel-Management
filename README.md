@@ -22,15 +22,21 @@ tests. The 2018 code is kept in [`legacy/`](legacy).
 
 ## Screenshots
 
-| | |
+### Before and after
+
+The 2018 WinForms app on the left, the 2026 rebuild on the right. The old screens
+are shown without data because they need the old SQL Server database.
+
+| 2018 | 2026 |
 | --- | --- |
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Rooms with the edit panel open](docs/screenshots/rooms-edit.png) |
-| ![Students with the add panel open](docs/screenshots/students-add.png) | ![Mess purchases for the month](docs/screenshots/mess.png) |
+| ![2018 login](docs/screenshots/before/login.png) | ![2026 sign-in](docs/screenshots/sign-in.png) |
+| ![2018 home menu](docs/screenshots/before/welcome.png) | ![2026 dashboard](docs/screenshots/dashboard.png) |
+| ![2018 rooms](docs/screenshots/before/rooms.png) | ![2026 rooms](docs/screenshots/rooms-edit.png) |
+| ![2018 students](docs/screenshots/before/students.png) | ![2026 students](docs/screenshots/students-add.png) |
+| ![2018 mess](docs/screenshots/before/mess.png) | ![2026 mess](docs/screenshots/mess.png) |
 
-![Sign-in](docs/screenshots/sign-in.png)
-
-These are rendered from the sample data by CI (`--snapshots`). Each CI run uploads
-a fresh set as the `screenshots` artifact.
+The new screenshots are rendered from the sample data by CI (`--snapshots`), and
+each CI run uploads a fresh set as the `screenshots` artifact.
 
 ## Run it
 
@@ -47,10 +53,12 @@ dotnet run --project src/HostelManagement.Wpf -- --demo
 password **demo-password**. Leave `--demo` off to use your real database, which
 is created at `%LOCALAPPDATA%\HostelManagement\hostel.db` on first start.
 
-Each CI run also publishes a ready-built app (`HostelManagement-win-x64` artifact).
-To use it, install the
-[.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) and
-run `HostelManagement.exe`.
+### Download
+
+Each [release](https://github.com/roshan-raj/Hostel-Management/releases) has
+`HostelManagement-win-x64.zip`: unzip it and run `HostelManagement.exe`, with
+nothing else to install. The exe isn't code-signed yet, so Windows SmartScreen may
+warn the first time: choose **More info**, then **Run anyway**.
 
 ## Project layout
 
