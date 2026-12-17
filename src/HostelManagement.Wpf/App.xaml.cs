@@ -55,8 +55,10 @@ public partial class App : Application
 
         if (options.SnapshotFolder is not null)
         {
-            await new SnapshotRunner(_services).RunAsync(options.SnapshotFolder);
-            Shutdown();
+            // Windows open and close one after another here, so don't let closing
+            // the sign-in window end the app before the other screens are rendered.
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Shutdown(await new SnapshotRunner(_services).TryRunAsync(options.SnapshotFolder));
             return;
         }
 

@@ -17,6 +17,27 @@ namespace HostelManagement.Wpf.Services;
 /// </summary>
 internal sealed class SnapshotRunner(IServiceProvider services)
 {
+    /// <summary>
+    /// Runs <see cref="RunAsync"/> and returns the process exit code. A WPF app has no
+    /// console, so a failure is written to <c>error.txt</c> in the folder for CI to show.
+    /// </summary>
+    public async Task<int> TryRunAsync(string folder)
+    {
+        try
+        {
+            await RunAsync(folder);
+            return 0;
+        }
+#pragma warning disable CA1031 // Any failure should end the run with a readable message.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            Directory.CreateDirectory(folder);
+            await File.WriteAllTextAsync(Path.Combine(folder, "error.txt"), ex.ToString());
+            return 1;
+        }
+    }
+
     public async Task RunAsync(string folder)
     {
         Directory.CreateDirectory(folder);
